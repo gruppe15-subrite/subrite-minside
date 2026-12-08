@@ -45,15 +45,7 @@ function tegnLinje() {
         <div><span class="stor">${kr(aarssum())}</span><span class="etikett">Totalt i året</span></div>
         <div><span class="stor">${datoTekst(trekk[0].dato)}</span><span class="etikett">Neste trekk</span></div>
       </div>
-      <ol class="linje">
-        ${trekk.map((t, i) => `
-          <li${i === 0 ? ' class="forst"' : ""}>
-            <span class="prikk"></span>
-            <span class="dag">${datoTekst(t.dato)}</span>
-            <span class="belop">${t.pris} kr</span>
-            <span class="hvem">${t.navn}</span>
-          </li>`).join("")}
-      </ol>
+      ${lagAkse(trekk)}
     </div>`;
 }
 
@@ -99,6 +91,62 @@ function tegnFamilie() {
             </span>
           </li>`).join("")}
       </ul>
+    </div>`;
+}
+
+function tegnStatus() {
+    const boks = document.getElementById("status"); 
+
+    if (!kortetUtloperSnart()) {
+        boks.innerHTML = ""; 
+        return; 
+    }
+    const k = hent().kort;
+    const siste = new Date(k.utloperAar, k.utloperManed, 0);
+    const dato = `${siste.getDate()}.${k.utloperManed}.`;
+
+    boks.innerHTML = `
+        <div class="varsel">
+            <div>
+            <strong>Kortet ditt utløper ${dato}</strong>
+            <span>Oppdater før neste trekk</span>
+        </div>
+        <a class="knapp-varsel" href="innstillinger.html">Oppdater kortet</a>
+    </div>`;
+}
+
+function lagAkse(trekk) {
+    const idag = new Date();
+    const sist = trekk[trekk.length - 1].dato;
+    const spenn = Math.max(sist - idag, 86400000);      // minst ett døgn
+    const slutt = idag.getTime() + spenn * 1.15;        // litt luft etter siste
+    const bredde = slutt - idag;
+    
+    const punkter = trekk.map((t, i) => {
+    const andel = ((t.dato - idag) / bredde) * 100;
+    const side  = i % 2 === 0 ? "over" : "under";
+    const anker = andel < 22 ? "venstre" : andel > 78 ? "hoyre" : "midt";
+
+    return `
+      <span class="punkt" style="left:${andel}%"></span>
+      <div class="trekk-kort ${side} ${anker}" style="left:${andel}%">
+        <span class="ikon liten" style="background:${t.farge}">${t.navn[0]}</span>
+        <span class="vokse">
+          <strong>${t.navn}</strong>
+          <span class="dag">${datoTekst(t.dato)}</span>
+        </span>
+        <strong>${t.pris} kr</strong>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="akse">
+      <div class="aksestrek"></div>
+      ${punkter}
+    </div>
+    <div class="aksetekst">
+      <span>I dag, ${datoTekst(idag)}</span>
+      <span>${datoTekst(new Date(slutt))}</span>
     </div>`;
 }
 
@@ -150,26 +198,6 @@ document.addEventListener("click", async (e) => {
   tegn();
 });
 
-function tegnStatus() {
-    const boks = document.getElementById("status"); 
-
-    if (!kortetUtloperSnart()) {
-        boks.innerHTML = ""; 
-        return; 
-    }
-    const k = hent().kort;
-    const siste = new Date(k.utloperAar, k.utloperManed, 0);
-    const dato = `${siste.getDate()}.${k.utloperManed}.`;
-
-    boks.innerHTML = `
-        <div class="varsel">
-            <div>
-            <strong>Kortet ditt utløper ${dato}</strong>
-            <span>Oppdater før neste trekk</span>
-        </div>
-        <a class="knapp-varsel" href="innstillinger.html">Oppdater kortet</a>
-    </div>`;
-}
 
 /* ---- Oppstart ------------------------------------------------ */
 

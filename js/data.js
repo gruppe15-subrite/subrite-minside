@@ -23,7 +23,7 @@ export const START = {
   familie: {
     plasser: 5,
     medlemmer: [
-      { id: "m1", navn: "Isabell", rolle: "Deg",   farge: "#1f9d55" },
+      { id: "m1", navn: "Isabell", rolle: "28 år",   farge: "#1f9d55" },
       { id: "m2", navn: "Tobias",  rolle: "14 år", farge: "#5b3fa8" },
       { id: "m3", navn: "Ida",     rolle: "19 år", farge: "#e07b2a" },
       { id: "m4", navn: "Nora",    rolle: "17 år", farge: "#c93fb5", venter: true },

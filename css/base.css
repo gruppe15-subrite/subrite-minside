@@ -248,3 +248,81 @@ h1 {
 }
 
 .rolle { font-weight: 400; color: var(--tekst-svak); }
+
+.akse {
+  position: relative;
+  height: 190px;
+  margin: .5rem 0 .2rem;
+}
+
+.aksestrek {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--tekst);
+}
+
+.aksestrek::before,
+.aksestrek::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tekst);
+}
+.aksestrek::before { left: 0; }
+.aksestrek::after  { right: 0; }
+
+.punkt {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--varsel);
+  border: 2px solid var(--tekst);
+  z-index: 2;
+}
+
+.trekk-kort {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  background: var(--bakgrunn);
+  border: 1px solid var(--tekst);
+  border-radius: 10px;
+  padding: .5rem .7rem;
+  white-space: nowrap;
+  font-size: .85rem;
+}
+
+.trekk-kort strong { font-size: .88rem; }
+.trekk-kort .dag   { font-size: .75rem; }
+
+.trekk-kort.over   { bottom: calc(50% + 16px); }
+.trekk-kort.under  { top: calc(50% + 16px); }
+
+.trekk-kort.venstre { transform: translateX(0); }
+.trekk-kort.midt    { transform: translateX(-50%); }
+.trekk-kort.hoyre   { transform: translateX(-100%); }
+
+.aksetekst {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--tekst-svak);
+}
+
+.ikon.liten {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: .8rem;
+}
