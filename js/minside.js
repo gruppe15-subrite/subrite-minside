@@ -1,8 +1,19 @@
 /* ============================================================
    minside.js — forsiden
+
+   Mønsteret de andre sidene følger:
+     1. importer fra state.js og ui.js
+     2. én tegn()-funksjon bygger hele sida fra tilstanden
+     3. klikk endrer tilstanden og kaller tegn() på nytt
+
+   Ikke flikk på enkeltelementer etter en handling. Tegn alt om.
+   Da kan ikke skjermen komme i utakt med dataene.
    ============================================================ */
 
-import { hent, settStatus, nesteTrekkdato, datoTekst } from "./state.js";
+import {
+  hent, settStatus, nesteTrekkdato, datoTekst, kommendeTrekk,
+  maanedssum, aarssum, kr, kortetUtloperSnart,
+} from "./state.js";
 import { bekreft } from "./ui.js";
 
 function merkelapp(status) {
@@ -11,18 +22,55 @@ function merkelapp(status) {
   return "Aktivt";
 }
 
-function tegn() {
-  const data = hent();
-  document.getElementById("hilsen").textContent = `Hei, ${data.bruker.navn}.`;
+/* ---- Betalingslinja ----------------------------------------- */
 
-  document.getElementById("abonnementer").innerHTML = data.abonnementer
+function tegnLinje() {
+  const trekk = kommendeTrekk(3);
+  const boks = document.getElementById("betalingslinje");
+
+  if (!trekk.length) {
+    boks.innerHTML = `
+      <div class="kort">
+        <h3 class="overskrift">Dette betaler du framover</h3>
+        <p class="pris">Ingen aktive abonnementer. Ingenting blir trukket.</p>
+      </div>`;
+    return;
+  }
+
+  boks.innerHTML = `
+    <div class="kort">
+      <h3 class="overskrift">Dette betaler du framover</h3>
+      <div class="summer">
+        <div><span class="stor">${kr(maanedssum())}</span><span class="etikett">Totalt i måneden</span></div>
+        <div><span class="stor">${kr(aarssum())}</span><span class="etikett">Totalt i året</span></div>
+        <div><span class="stor">${datoTekst(trekk[0].dato)}</span><span class="etikett">Neste trekk</span></div>
+      </div>
+      <ol class="linje">
+        ${trekk.map((t, i) => `
+          <li${i === 0 ? ' class="forst"' : ""}>
+            <span class="prikk"></span>
+            <span class="dag">${datoTekst(t.dato)}</span>
+            <span class="belop">${t.pris} kr</span>
+            <span class="hvem">${t.navn}</span>
+          </li>`).join("")}
+      </ol>
+    </div>`;
+}
+
+/* ---- Abonnementene // Familie------------------------------------------ */
+
+function tegnAbonnementer() {
+  document.getElementById("abonnementer").innerHTML = hent().abonnementer
     .map((abo) => `
       <article class="kort">
         <div class="rad">
-          <strong class="navn">${abo.navn}</strong>
+          <span class="ikon" style="background:${abo.farge}">${abo.navn[0]}</span>
+          <span class="vokse">
+            <strong class="navn">${abo.navn}</strong>
+            <span class="pris">${abo.deltMed.length ? "Delt med " + abo.deltMed.join(" og ") : "Bare deg"}</span>
+          </span>
           <span class="lapp ${abo.status}">${merkelapp(abo.status)}</span>
         </div>
-        <span class="pris">${abo.pris} kr i måneden</span>
         <div class="knapperad">
           ${abo.status === "aktiv"
             ? `<button class="knapp-sekundar" data-handling="pause" data-id="${abo.id}">Sett på pause</button>
@@ -32,6 +80,39 @@ function tegn() {
       </article>`)
     .join("");
 }
+
+function tegnFamilie() {
+  const fam = hent().familie;
+
+  document.getElementById("familie").innerHTML = `
+    <div class="kort">
+      <p class="pris">Du betaler. Familien kan logge inn på egen konto og
+        se abonnementene som er delt med dem.</p>
+      <p class="pris">${fam.medlemmer.length} av ${fam.plasser} plasser brukt</p>
+      <ul class="rader">
+        ${fam.medlemmer.map((m) => `
+          <li>
+            <span class="ikon rund" style="background:${m.farge}">${m.navn[0]}</span>
+            <span class="vokse">
+              <strong class="navn">${m.navn} <span class="rolle">(${m.rolle})</span></strong>
+              ${m.venter ? '<span class="pris">Avventer svar</span>' : ""}
+            </span>
+          </li>`).join("")}
+      </ul>
+    </div>`;
+}
+
+/* ---- Tegn hele sida ----------------------------------------- */
+
+function tegn() {
+  document.getElementById("hilsen").textContent = `Hei, ${hent().bruker.navn}.`;
+  tegnStatus();
+  tegnLinje();
+  tegnAbonnementer();
+  tegnFamilie();
+}
+
+/* ---- Handlinger --------------------------------------------- */
 
 document.addEventListener("click", async (e) => {
   const knapp = e.target.closest("[data-handling]");
@@ -68,5 +149,28 @@ document.addEventListener("click", async (e) => {
 
   tegn();
 });
+
+function tegnStatus() {
+    const boks = document.getElementById("status"); 
+
+    if (!kortetUtloperSnart()) {
+        boks.innerHTML = ""; 
+        return; 
+    }
+    const k = hent().kort;
+    const siste = new Date(k.utloperAar, k.utloperManed, 0);
+    const dato = `${siste.getDate()}.${k.utloperManed}.`;
+
+    boks.innerHTML = `
+        <div class="varsel">
+            <div>
+            <strong>Kortet ditt utløper ${dato}</strong>
+            <span>Oppdater før neste trekk</span>
+        </div>
+        <a class="knapp-varsel" href="innstillinger.html">Oppdater kortet</a>
+    </div>`;
+}
+
+/* ---- Oppstart ------------------------------------------------ */
 
 tegn();

@@ -4,18 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subrite</title>
-    <link rel="stylesheet" href="css/base.css"> 
+    <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-    <header class ="topp">
+    <header class="topp">
         <span class="merke">Subrite</span>
     </header>
 
     <main class="side">
-        <h1 id="hilsen">Hei.</h1>  
-        <section id="abonnementer"></section>  
+        <h1 id="hilsen">Hei.</h1>
+        <section id="status"></section>
+        <section id="betalingslinje"></section>
+
+        <div class="kolonner">
+            <div>
+                <h2 class="avsnitt">Dine abonnementer</h2>
+                <section id="abonnementer"></section>
+            </div>
+            <div>
+                <h2 class="avsnitt">Familien</h2>
+                <section id="familie"></section>
+            </div>
+        </div>
     </main>
 
-    <script type="module" src="js/minside.js"></script>  
+    <script type="module" src="js/minside.js"></script>
 </body>
 </html>

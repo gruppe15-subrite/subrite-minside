@@ -9,20 +9,21 @@
    Dette er også stedet dere limer inn de faktiske verdiene fra Figma-prototypen — 
    da slipper dere å lete gjennom fem filer etter en grønnfarge. */
    :root {
-    --backgrunn: #f1f3f3; 
+    --bakgrunn: #f1f3f3; 
     --kort: #ffffff;
     --tekst: #15181b;
     --tekst-svak: #5f686e;
-    --sterk: #e3e7e8; 
+    --strek: #e3e7e8; 
     --merke: #0f5c57; 
     --radius: 16px; 
+    --varsel: #f3ef63; 
    }
 
 * { box-sizing: border-box; }
 
 body {
     margin: 0; 
-    background: var(--backgrunn);
+    background: var(--bakgrunn);
     color: var(--tekst);    
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 16.5px;
@@ -35,7 +36,7 @@ body {
     justify-content: space-between; 
     padding: .9rem 1.2rem;  
     background: var(--kort);
-    border-bottom: 1px solid var(--sterk); 
+    border-bottom: 1px solid var(--strek); 
 }
 
 .merke {
@@ -46,9 +47,9 @@ body {
 
 
 .side {
-    max-width: 440px; 
-    margin: 0 auto; 
-    padding: 1.2rem 1.2rem 5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.6rem 1.2rem 5rem;
 }
 
 h1 {
@@ -60,7 +61,7 @@ h1 {
 
 .kort {
     background: var(--kort);
-    border: 1px solid var(--sterk);
+    border: 1px solid var(--strek);
     border-radius: var(--radius);   
     padding: 1rem 1.1rem;
     margin-bottom: .8rem;  
@@ -97,7 +98,7 @@ h1 {
     cursor: pointer;   
 }
 .knapp { background: var(--merke); color: #fff; border: 0; }
-.knapp-sekundar { background: var(--kort); color: var(--tekst); border: 1px solid var(--sterk); }
+.knapp-sekundar { background: var(--kort); color: var(--tekst); border: 1px solid var(--strek); }
 .knapp-fare { background: var(--kort); color: #9c2a2f; border: 1px solid #e8c9c9; }
 
 .bekreft-bakgrunn {
@@ -120,3 +121,130 @@ h1 {
 
 .bekreft h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
 .bekreft p { margin: 0; color: var(--tekst-svak); }
+
+.overskrift {
+    margin: 0 0 1.1rem; 
+    font-size: .95rem; 
+    font-weight: 600; 
+    color: var(--tekst-svak)
+}
+
+.linje {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.linje li {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+/* strek fra forrige prikk til denne */
+.linje li + li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--strek);
+}
+
+.prikk {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto .7rem;
+  border-radius: 50%;
+  background: var(--kort);
+  border: 2px solid var(--strek);
+}
+
+.linje .forst .prikk { background: var(--merke); border-color: var(--merke); }
+
+.dag    { display: block; font-size: .78rem; color: var(--tekst-svak); }
+.belop  { display: block; font-size: 1rem; font-weight: 700; }
+.hvem   { display: block; font-size: .72rem; color: var(--tekst-svak); }
+
+
+.varsel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--varsel);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: .8rem;
+}
+
+.varsel strong { display: block; font-size: 1.05rem; }
+.varsel span   { display: block; font-size: .9rem; }
+
+.knapp-varsel {
+  background: var(--kort);
+  color: var(--tekst);
+  border-radius: 999px;
+  padding: .6rem 1.1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.summer {
+  display: flex;
+  gap: 1.6rem;
+  margin-bottom: 1.8rem;
+}
+
+.summer .stor    { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+.summer .etikett { display: block; font-size: .85rem; color: var(--tekst-svak); }
+
+
+.kolonner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .kolonner { grid-template-columns: 1fr; }
+}
+
+.avsnitt {
+  font-size: 1.15rem;
+  letter-spacing: -.01em;
+  margin: 1.4rem 0 .8rem;
+}
+
+.vokse { flex: 1; min-width: 0; }
+
+.ikon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.ikon.rund { border-radius: 50%; }
+
+.rader { list-style: none; margin: .4rem 0 0; padding: 0; }
+
+.rader li {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .8rem 0;
+  border-top: 1px solid var(--strek);
+}
+
+.rolle { font-weight: 400; color: var(--tekst-svak); }
