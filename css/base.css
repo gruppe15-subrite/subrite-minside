@@ -1,0 +1,122 @@
+/* ============================================================
+   base.css — felles grunnlag for alle sidene
+   EIER: frontend-ansvarlig. Si fra i gruppa før dere endrer her.
+   ============================================================ */
+
+
+   /* :root-blokka er fargene deres, samlet ett sted. Skal merkefargen justeres, 
+   endrer du --merke én gang og den slår gjennom overalt. 
+   Dette er også stedet dere limer inn de faktiske verdiene fra Figma-prototypen — 
+   da slipper dere å lete gjennom fem filer etter en grønnfarge. */
+   :root {
+    --backgrunn: #f1f3f3; 
+    --kort: #ffffff;
+    --tekst: #15181b;
+    --tekst-svak: #5f686e;
+    --sterk: #e3e7e8; 
+    --merke: #0f5c57; 
+    --radius: 16px; 
+   }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0; 
+    background: var(--backgrunn);
+    color: var(--tekst);    
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.5;   
+}
+
+.topp {
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    padding: .9rem 1.2rem;  
+    background: var(--kort);
+    border-bottom: 1px solid var(--sterk); 
+}
+
+.merke {
+    font-weight: 800; 
+    font-size: 1.25rem; 
+    letter-spacing: -.02em; 
+}
+
+
+.side {
+    max-width: 440px; 
+    margin: 0 auto; 
+    padding: 1.2rem 1.2rem 5rem;
+}
+
+h1 {
+    font-size: 1.6rem; 
+    letter-spacing: -.02em;       
+    margin: .2rem 0 1.2rem;
+}
+
+
+.kort {
+    background: var(--kort);
+    border: 1px solid var(--sterk);
+    border-radius: var(--radius);   
+    padding: 1rem 1.1rem;
+    margin-bottom: .8rem;  
+}
+
+.kort .navn { display: block; font-size: 1.05rem; }
+.kort .pris { display: block; color: var(--tekst-svak); font-size: .9rem; }
+
+.rad {
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: .6rem; 
+}
+
+.lapp {
+    font-size: .75rem; 
+    font-weight: 700;
+    padding: .25rem .6rem; 
+    border-radius: 999px;   
+    white-space: nowrap; 
+}
+.lapp.aktiv { background: #e3f0ee; color: #0b4b46; }
+.lapp.pauset { background: #fdf1dc; color: #8a5a00; }
+.lapp.oppsagt { background: #fbecec; color: #9c2a2f; }
+
+.knapperad { display: flex; gap: .6rem; margin-top: .9rem; }
+.knapperad button {
+    flex: 1; 
+    min-height: 48px; 
+    border-radius: 10px; 
+    font: inherit;  
+    font-weight: 600;
+    cursor: pointer;   
+}
+.knapp { background: var(--merke); color: #fff; border: 0; }
+.knapp-sekundar { background: var(--kort); color: var(--tekst); border: 1px solid var(--sterk); }
+.knapp-fare { background: var(--kort); color: #9c2a2f; border: 1px solid #e8c9c9; }
+
+.bekreft-bakgrunn {
+    position: fixed; 
+    inset: 0; 
+    background: rgba(10, 20, 22, .55); 
+    display: grid; 
+    place-items: center;    
+    padding: 1.2rem; 
+    z-index: 50; 
+}
+
+.bekreft {
+    background: var(--kort); 
+    border-radius: var(--radius);
+    padding: 1.4rem; 
+    max-width: 400px; 
+    width: 100%; 
+}
+
+.bekreft h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.bekreft p { margin: 0; color: var(--tekst-svak); }
