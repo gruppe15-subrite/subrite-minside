@@ -37,3 +37,26 @@ export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei
     bakgrunn.querySelector(fare ? "[data-svar='nei']" : "[data-svar='ja']").focus();
   });
 }
+
+/**
+ * Alt en bruker har skrevet må escapes før det blir HTML.
+ * Uten dette kan et familiemedlem hete <img onerror=...> og
+ * kjøre kode hos alle andre i husstanden.
+ */
+export function esc(tekst) {
+  return String(tekst ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+/** Kort beskjed nedert på skjermen etter en handling */
+export function beskjed(tekst) {
+  document.querySelector(".beskjed")?.remove(); 
+  const boble = document.createElement("div"); 
+  boble.className = "beskjed"; 
+  boble.setAttribute("role", "status"); 
+  boble.textContent = tekst; 
+  document.body.appendChild(boble); 
+  setTimeout(() => boble.remove(), 4000); 
+}
+

@@ -4,8 +4,8 @@
    ============================================================ */
 
 import { START } from "./data.js";
-
-const NOKKEL = "subrite-minside-v2";
+const FARGER = ["#0f5c57", "#5b3fa8", "#9c5410", "#9c2a8c", "#b31e45", "#2f7d4f"];
+const NOKKEL = "subrite-minside-v3";
 
 function les() {
   try {
@@ -77,4 +77,44 @@ export function kortetUtloperSnart() {
   const sisteGyldige = new Date(k.utloperAar, k.utloperManed, 0);
   const neste = kommendeTrekk(1)[0];
   return neste ? sisteGyldige < neste.dato : false;
+}
+
+/**Hva denne personen har tilgang til, utledet av abonnementene */
+export function tilgangFor(navn) {
+  return data.abonnementer
+    .filter((a) => a.status != "oppsagt" && a.deltMed.includes(navn))
+    .map((a) => a.navn)    
+}
+
+export function ledigePlasser() {
+  return data.familie.plasser - data.familie.medlemmer.length; 
+}
+
+export function leggTilMedlem(navn) {
+  const fam = data.familie; 
+  if (ledigePlasser() < 1) return false; 
+
+  fam.medlemmer.push({
+    id: "m" + Date.now(),
+    navn: navn.trim(),
+    farge: FARGER[fam.medlemmer.length % FARGER.length],
+    venter: true, 
+  }); 
+  skriv(data); 
+  return true; 
+}
+
+export function fjernMedlem(id) {
+  const fam = data.familie; 
+  const m = fam.medlemmer.find((x) => x.id !== id); 
+  if (!m || m.eier) return; 
+
+  fam.medlemmer = fam.medlemmer.filter((x) => x.id !== id); 
+
+  // ta dem ut av abonnementene også, ellers peker deltMed på noen som er borte 
+  data.abonnementer.forEach((a) => {
+    a.deltMed = a.deltMed.filter((n) => n !== m.navn);
+  });
+
+  skriv(data);
 }

@@ -383,3 +383,47 @@ p  { margin: 0 0 var(--luft-2); }
   .topp { flex-wrap: wrap; gap: var(--luft-2); }
   .meny { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; }
 }
+
+
+.felt { margin: var(--luft-3) 0; }
+
+.felt label {
+  display: block;
+  font-size: var(--t-liten);
+  font-weight: 600;
+  margin-bottom: var(--luft-1);
+}
+
+.felt input {
+  width: 100%;
+  min-height: var(--trykkflate);
+  padding: 0 var(--luft-2);
+  border: 1px solid var(--strek);
+  border-radius: var(--radius-knapp);
+  font: inherit;
+  background: var(--kort);
+  color: var(--tekst);
+}
+
+.felt input:focus-visible { outline: 3px solid var(--merke); outline-offset: 1px; }
+
+.feil {
+  display: block;
+  min-height: 1.2em;
+  margin-top: var(--luft-1);
+  font-size: var(--t-liten);
+  color: var(--stopp);
+}
+
+.beskjed {
+  position: fixed;
+  left: 50%;
+  bottom: var(--luft-3);
+  transform: translateX(-50%);
+  background: var(--tekst);
+  color: #fff;
+  padding: var(--luft-2) var(--luft-3);
+  border-radius: var(--radius-knapp);
+  font-size: var(--t-liten);
+  z-index: 60;
+}
