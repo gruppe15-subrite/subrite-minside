@@ -5,7 +5,7 @@
    ============================================================ */
 
 export const START = {
-  bruker: { navn: "Mikael" },
+  bruker: { navn: "Isabell" },
 
   kort: {
     type: "DNB Mastercard",

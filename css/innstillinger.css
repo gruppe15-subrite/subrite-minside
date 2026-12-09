@@ -1,0 +1,40 @@
+/* Sidespesifikt for Innstillinger. Delte byggeklosser hører i base.css. */
+
+.kortvisning {
+  display: grid;
+  gap: var(--luft-1);
+  background: var(--merke);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: var(--luft-3);
+  margin: var(--luft-3) 0;
+  max-width: 320px;
+}
+
+.kortvisning.utgaar { background: var(--stopp); }
+
+.korttype   { font-size: var(--t-liten); opacity: .85; }
+.kortnummer { font-size: var(--t-h3); letter-spacing: .08em; }
+.kortdato   { font-size: var(--t-liten); opacity: .85; }
+
+.advarsel { color: var(--stopp); font-weight: 600; }
+
+.skille {
+  margin-top: var(--luft-4);
+  padding-top: var(--luft-3);
+  border-top: 1px solid var(--strek);
+}
+
+.feltrad { display: flex; gap: var(--luft-2); }
+.feltrad .felt { flex: 1; }
+
+.feltrad select {
+  width: 100%;
+  min-height: var(--trykkflate);
+  padding: 0 var(--luft-2);
+  border: 1px solid var(--strek);
+  border-radius: var(--radius-knapp);
+  font: inherit;
+  background: var(--kort);
+  color: var(--tekst);
+}

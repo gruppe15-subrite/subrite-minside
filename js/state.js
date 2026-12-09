@@ -118,3 +118,20 @@ export function fjernMedlem(id) {
 
   skriv(data);
 }
+
+/**
+ * Lagrer kortet. Legg merke til hva som IKKE kommer inn hit:
+ * kortnummeret og CVC. Bare type, fire siste og utløpsdato.
+ */
+export function oppdaterKort({ type, sisteFire, utloperManed, utloperAar }) {
+  data.kort = { type, sisteFire, utloperManed, utloperAar };
+  skriv(data);
+}
+
+export function settNavn(navn) {
+  const rent = navn.trim();
+  data.bruker.navn = rent;
+  const eier = data.familie.medlemmer.find((m) => m.eier);
+  if (eier) eier.navn = rent;      // eieren og brukeren er samme person
+  skriv(data);
+}
