@@ -15,6 +15,7 @@ import {
   maanedssum, aarssum, kr, kortetUtloperSnart,
 } from "./state.js";
 import { bekreft } from "./ui.js";
+import { tegnNav, tegnFot } from "./nav.js";
 
 function merkelapp(status) {
   if (status === "pauset")  return "På pause";
@@ -111,7 +112,7 @@ function tegnStatus() {
             <strong>Kortet ditt utløper ${dato}</strong>
             <span>Oppdater før neste trekk</span>
         </div>
-        <a class="knapp-varsel" href="innstillinger.html">Oppdater kortet</a>
+         <a class="knapp" href="innstillinger.html">Oppdater kortet</a>
     </div>`;
 }
 
@@ -200,5 +201,6 @@ document.addEventListener("click", async (e) => {
 
 
 /* ---- Oppstart ------------------------------------------------ */
-
+tegnNav("minside");
+tegnFot();
 tegn();
