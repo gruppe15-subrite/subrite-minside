@@ -19,22 +19,8 @@
 
 .advarsel { color: var(--stopp); font-weight: 600; }
 
-.skille {
+.innst-skille {
   margin-top: var(--luft-4);
   padding-top: var(--luft-3);
   border-top: 1px solid var(--strek);
-}
-
-.feltrad { display: flex; gap: var(--luft-2); }
-.feltrad .felt { flex: 1; }
-
-.feltrad select {
-  width: 100%;
-  min-height: var(--trykkflate);
-  padding: 0 var(--luft-2);
-  border: 1px solid var(--strek);
-  border-radius: var(--radius-knapp);
-  font: inherit;
-  background: var(--kort);
-  color: var(--tekst);
 }

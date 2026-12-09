@@ -1,32 +1,64 @@
 /* ============================================================
    data.js — testdata
-   Byttes ut med ekte data fra et API senere. Formen her er
-   kontrakten resten av koden forholder seg til.
+   Én skaper, ett medlemskap. Formen her er kontrakten resten
+   av koden forholder seg til.
    ============================================================ */
 
 export const START = {
-  bruker: { navn: "Isabell" },
+  bruker: { navn: "Kari" },
+
+  skaper: {
+    navn: "Emilie Voe Nereng",
+    selskap: "Voe AS",
+    orgnr: "914 330 734",
+  },
+
+  medlemskap: {
+    navn: "Familiemedlemskap",
+    pris: 149,
+    trekkdag: 1,
+    aktivTil: "2026-12-15",
+    status: "aktiv",            // aktiv | pauset | oppsagt
+  },
 
   kort: {
-    type: "DNB Mastercard",
-    sisteFire: "4242",
+    type: "Visa",
+    sisteFire: "4924",
     utloperManed: 11,
     utloperAar: 2026,
   },
 
-  abonnementer: [
-    { id: "trine",  navn: "Trine Matblogg",    pris: 79,  trekkdag: 3,  status: "aktiv", farge: "#2f7d4f", deltMed: ["Ida", "Nora"] },
-    { id: "sophie", navn: "Sophie Elise",      pris: 149, trekkdag: 12, status: "aktiv", farge: "#b31e45", deltMed: ["Tobias", "Ida"] },
-    { id: "maren",  navn: "Hundetrener Maren", pris: 90,  trekkdag: 20, status: "aktiv", farge: "#7a4bb8", deltMed: [] },
-  ],
-
   familie: {
-    plasser: 5,
+    plasser: 4,
     medlemmer: [
-      { id: "m1", navn: "Isabell", alder: 28, eier: true, farge: "#0f5c57" },
-      { id: "m2", navn: "Tobias",  alder: 14, farge: "#5b3fa8" },
-      { id: "m3", navn: "Ida",     alder: 19, farge: "#9c5410" },
-      { id: "m4", navn: "Nora",    alder: 17, farge: "#9c2a8c", venter: true },
+      { id: "m1", navn: "Kari", alder: 34, eier: true, farge: "#a8174b" },
+      { id: "m2", navn: "Ola",  alder: 36,             farge: "#5b3fa8" },
+      { id: "m3", navn: "Nora", alder: 17,             farge: "#9c5410", venter: true },
     ],
   },
-}
+
+  fakturaer: [
+    { id: "f5", dato: "2026-12-01", belop: 149, status: "ubetalt" },
+    { id: "f4", dato: "2026-11-01", belop: 149, status: "betalt" },
+    { id: "f3", dato: "2026-10-01", belop: 149, status: "betalt" },
+    { id: "f2", dato: "2026-09-01", belop: 149, status: "betalt" },
+    { id: "f1", dato: "2026-08-01", belop: 149, status: "betalt" },
+  ],
+
+  lagret: [
+    { id: "l1", tittel: "Helgens grøtvafler", type: "Oppskrift", dato: "2026-11-28" },
+    { id: "l2", tittel: "Slik styler jeg stua til jul", type: "Video", dato: "2026-11-14" },
+    { id: "l3", tittel: "Spørretime november", type: "Podkast", dato: "2026-11-02" },
+  ],
+
+  sporsmal: [
+    { id: "s1", sporsmal: "Når blir jeg trukket?",
+      svar: "Den 1. hver måned. Du ser neste trekkdato på Oversikt." },
+    { id: "s2", sporsmal: "Kan jeg dele medlemskapet?",
+      svar: "Ja. Familiemedlemskapet har fire plasser. Du inviterer dem under Familie." },
+    { id: "s3", sporsmal: "Hva skjer hvis kortet mitt utløper?",
+      svar: "Trekket mislykkes, og du får beskjed på Min side. Du beholder tilgangen fram til datoen som står i varselet." },
+    { id: "s4", sporsmal: "Hvordan sier jeg opp?",
+      svar: "Under Abonnement. Du har tilgang ut perioden du har betalt for." },
+  ],
+};

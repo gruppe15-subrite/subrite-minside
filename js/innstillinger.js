@@ -62,7 +62,7 @@ function tegnKort() {
              ellers mislykkes trekket og abonnementene stopper.</p>`
         : `<p class="liten">Kortet er gyldig fram til neste trekk.</p>`}
 
-      <h3 class="skille">Bytt kort</h3>
+        <h3 class="innst-skille">Bytt kort</h3>
 
       <div class="felt">
         <label for="nummer">Kortnummer</label>

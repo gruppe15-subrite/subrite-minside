@@ -1,4 +1,4 @@
-/* Sidespesifikt for Familien. Delte byggeklosser hører i base.css. */
+/* Sidespesifikt for Familie. Delte byggeklosser hører i base.css. */
 
 .plasser {
   display: flex;
@@ -19,7 +19,12 @@
   font-size: var(--t-liten);
 }
 
-.plasser .ledig {
-  border: 2px dashed var(--strek);
+.plasser .venter {
   background: transparent;
+  border: 2px dashed currentColor;
+}
+
+.plasser .ledig {
+  background: transparent;
+  border: 2px dashed var(--strek);
 }

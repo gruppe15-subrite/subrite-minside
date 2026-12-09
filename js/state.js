@@ -4,8 +4,9 @@
    ============================================================ */
 
 import { START } from "./data.js";
-const FARGER = ["#0f5c57", "#5b3fa8", "#9c5410", "#9c2a8c", "#b31e45", "#2f7d4f"];
-const NOKKEL = "subrite-minside-v3";
+
+const NOKKEL = "subrite-minside-v4";
+const FARGER = ["#a8174b", "#5b3fa8", "#9c5410", "#2f7d4f", "#9c2a8c"];
 
 function les() {
   try {
@@ -27,96 +28,53 @@ export function hent() {
   return data;
 }
 
-export function settStatus(id, status) {
-  const abo = data.abonnementer.find((a) => a.id === id);
-  if (!abo) return;
-  abo.status = status;
-  skriv(data);
-}
-
 export function nullstill() {
   data = structuredClone(START);
   skriv(data);
 }
 
-export function nesteTrekkdato(trekkdag) {
-  const naa = new Date();
-  const dato = new Date(naa.getFullYear(), naa.getMonth(), trekkdag);
-  if (dato <= naa) dato.setMonth(dato.getMonth() + 1);
-  return dato;
+/* ---- Formatering --------------------------------------------- */
+
+export function kr(tall) {
+  return tall.toLocaleString("no-NO") + " kr";
 }
 
 export function datoTekst(d) {
   return d.toLocaleDateString("no-NO", { day: "numeric", month: "long" });
 }
 
-export function kommendeTrekk(antall = 3) {
-  return data.abonnementer
-    .filter((a) => a.status === "aktiv")
-    .map((a) => ({ ...a, dato: nesteTrekkdato(a.trekkdag) }))
-    .sort((a, b) => a.dato - b.dato)
-    .slice(0, antall);
+export function kortDato(d) {
+  return d.toLocaleDateString("no-NO", { day: "2-digit", month: "2-digit" });
 }
 
-export function maanedssum() {
-  return data.abonnementer
-    .filter((a) => a.status === "aktiv")
-    .reduce((sum, a) => sum + a.pris, 0);
+/* ---- Medlemskapet --------------------------------------------- */
+
+export function nesteTrekk() {
+  const naa = new Date();
+  const d = new Date(naa.getFullYear(), naa.getMonth(), data.medlemskap.trekkdag);
+  if (d <= naa) d.setMonth(d.getMonth() + 1);
+  return d;
 }
 
-export function aarssum() {
-  return maanedssum() * 12;
+export function aktivTil() {
+  return new Date(data.medlemskap.aktivTil);
 }
 
-export function kr(tall) {
-  return tall.toLocaleString("no-NO") + " kr";
+export function settMedlemskap(status) {
+  data.medlemskap.status = status;
+  skriv(data);
+}
+
+/* ---- Kortet ---------------------------------------------------- */
+
+/** Siste dag kortet er gyldig. 11/2026 betyr ut november. */
+export function kortGyldigTil() {
+  const k = data.kort;
+  return new Date(k.utloperAar, k.utloperManed, 0);
 }
 
 export function kortetUtloperSnart() {
-  const k = data.kort;
-  const sisteGyldige = new Date(k.utloperAar, k.utloperManed, 0);
-  const neste = kommendeTrekk(1)[0];
-  return neste ? sisteGyldige < neste.dato : false;
-}
-
-/**Hva denne personen har tilgang til, utledet av abonnementene */
-export function tilgangFor(navn) {
-  return data.abonnementer
-    .filter((a) => a.status != "oppsagt" && a.deltMed.includes(navn))
-    .map((a) => a.navn)    
-}
-
-export function ledigePlasser() {
-  return data.familie.plasser - data.familie.medlemmer.length; 
-}
-
-export function leggTilMedlem(navn) {
-  const fam = data.familie; 
-  if (ledigePlasser() < 1) return false; 
-
-  fam.medlemmer.push({
-    id: "m" + Date.now(),
-    navn: navn.trim(),
-    farge: FARGER[fam.medlemmer.length % FARGER.length],
-    venter: true, 
-  }); 
-  skriv(data); 
-  return true; 
-}
-
-export function fjernMedlem(id) {
-  const fam = data.familie; 
-  const m = fam.medlemmer.find((x) => x.id !== id); 
-  if (!m || m.eier) return; 
-
-  fam.medlemmer = fam.medlemmer.filter((x) => x.id !== id); 
-
-  // ta dem ut av abonnementene også, ellers peker deltMed på noen som er borte 
-  data.abonnementer.forEach((a) => {
-    a.deltMed = a.deltMed.filter((n) => n !== m.navn);
-  });
-
-  skriv(data);
+  return kortGyldigTil() < nesteTrekk();
 }
 
 /**
@@ -127,6 +85,69 @@ export function oppdaterKort({ type, sisteFire, utloperManed, utloperAar }) {
   data.kort = { type, sisteFire, utloperManed, utloperAar };
   skriv(data);
 }
+
+/* ---- Fakturaer -------------------------------------------------- */
+
+export function fakturaer() {
+  return [...data.fakturaer].sort((a, b) => b.dato.localeCompare(a.dato));
+}
+
+export function ubetalte() {
+  return data.fakturaer.filter((f) => f.status === "ubetalt");
+}
+
+export function betal(id) {
+  const f = data.fakturaer.find((x) => x.id === id);
+  if (!f || f.status === "betalt") return;
+  f.status = "betalt";
+  skriv(data);
+}
+
+export function betaltIAar() {
+  const aar = String(new Date().getFullYear());
+  return data.fakturaer
+    .filter((f) => f.status === "betalt" && f.dato.startsWith(aar))
+    .reduce((sum, f) => sum + f.belop, 0);
+}
+
+/* ---- Familien ---------------------------------------------------- */
+
+/** Bekreftede medlemmer. Inviterte som ikke har svart teller ikke som brukt. */
+export function brukteePlasser() {
+  return data.familie.medlemmer.filter((m) => !m.venter).length;
+}
+
+export function ventende() {
+  return data.familie.medlemmer.filter((m) => m.venter);
+}
+
+/** En ubesvart invitasjon holder av plassen, så man ikke kan overbooke. */
+export function ledigePlasser() {
+  return data.familie.plasser - data.familie.medlemmer.length;
+}
+
+export function leggTilMedlem(navn) {
+  if (ledigePlasser() < 1) return false;
+
+  data.familie.medlemmer.push({
+    id: "m" + Date.now(),
+    navn: navn.trim(),
+    farge: FARGER[data.familie.medlemmer.length % FARGER.length],
+    venter: true,
+  });
+  skriv(data);
+  return true;
+}
+
+export function fjernMedlem(id) {
+  const m = data.familie.medlemmer.find((x) => x.id === id);
+  if (!m || m.eier) return;
+
+  data.familie.medlemmer = data.familie.medlemmer.filter((x) => x.id !== id);
+  skriv(data);
+}
+
+/* ---- Profil -------------------------------------------------------- */
 
 export function settNavn(navn) {
   const rent = navn.trim();

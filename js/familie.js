@@ -1,40 +1,47 @@
 /* ============================================================
-   familie.js — Familien
+   familie.js — Familie
    Dekker US-6, US-7, US-8 og forbedringspunkt 6.
    ============================================================ */
 
 import { tegnNav, tegnFot } from "./nav.js";
 import { bekreft, beskjed, esc } from "./ui.js";
 import {
-  hent, tilgangFor, ledigePlasser, leggTilMedlem, fjernMedlem,
+  hent, brukteePlasser, ventende, ledigePlasser, leggTilMedlem, fjernMedlem,
 } from "./state.js";
 
 function tegnOversikt() {
   const fam = hent().familie;
-  const ledig = ledigePlasser();
+  const brukt = brukteePlasser();
+  const venter = ventende();
+
+  const prikker = Array.from({ length: fam.plasser }, (_, i) => {
+    const m = fam.medlemmer[i];
+    if (!m) return `<li class="ledig" title="Ledig plass"></li>`;
+    if (m.venter) return `
+      <li class="venter" style="border-color:${m.farge};color:${m.farge}"
+          title="${esc(m.navn)} har ikke svart">${esc(m.navn[0])}</li>`;
+    return `<li style="background:${m.farge}" title="${esc(m.navn)}">${esc(m.navn[0])}</li>`;
+  }).join("");
 
   document.getElementById("oversikt").innerHTML = `
     <div class="kort">
-      <h3>${fam.medlemmer.length} av ${fam.plasser} plasser brukt</h3>
+      <h3>${brukt} av ${fam.plasser} plasser brukt</h3>
       <p class="liten">Du betaler for husstanden. Hver av dem logger inn med egen
-        konto og ser bare det du har gitt dem tilgang til.</p>
-      <ul class="plasser">
-        ${Array.from({ length: fam.plasser }, (_, i) => {
-          const m = fam.medlemmer[i];
-          return m
-            ? `<li class="brukt" style="background:${m.farge}" title="${esc(m.navn)}">${esc(m.navn[0])}</li>`
-            : `<li class="ledig" title="Ledig plass"></li>`;
-        }).join("")}
-      </ul>
-      ${ledig ? `<p class="liten">${ledig} ${ledig === 1 ? "plass" : "plasser"} ledig.</p>` : ""}
+        konto og får tilgang til ${esc(hent().medlemskap.navn)}.</p>
+      <ul class="plasser">${prikker}</ul>
+      ${venter.length
+        ? `<p class="liten">${venter.map((m) => esc(m.navn)).join(" og ")}
+             har ikke svart på invitasjonen ennå. Plassen står reservert så lenge.</p>`
+        : ""}
+      ${ledigePlasser()
+        ? `<p class="liten">${ledigePlasser()} ${ledigePlasser() === 1 ? "plass" : "plasser"} ledig.</p>`
+        : ""}
     </div>`;
 }
 
 function tegnMedlemmer() {
   document.getElementById("medlemmer").innerHTML = hent().familie.medlemmer
     .map((m) => {
-      const tilgang = tilgangFor(m.navn);
-
       const status = m.eier
         ? `<span class="lapp aktiv">Deg</span>`
         : m.venter
@@ -43,16 +50,15 @@ function tegnMedlemmer() {
 
       const linje = m.venter
         ? "Har ikke svart på invitasjonen ennå."
-        : tilgang.length
-          ? "Har tilgang til " + tilgang.map(esc).join(" og ")
-          : "Har ikke tilgang til noe ennå.";
+        : `Har tilgang til ${esc(hent().medlemskap.navn)}.`;
 
       return `
         <article class="kort">
           <div class="rad">
-            <span class="ikon rund" style="background:${m.farge}">${esc(m.navn[0])}</span>
+            <span class="ikon" style="background:${m.farge}">${esc(m.navn[0])}</span>
             <span class="vokse">
-              <strong class="navn">${esc(m.navn)} <span class="rolle">${m.alder} år</span></strong>
+              <strong class="navn">${esc(m.navn)}
+                ${m.alder ? `<span class="rolle">${m.alder} år</span>` : ""}</strong>
               <span class="pris">${linje}</span>
             </span>
             ${status}
@@ -60,7 +66,7 @@ function tegnMedlemmer() {
           ${m.eier ? "" : `
             <div class="knapperad">
               <button class="knapp-fare" data-handling="fjern" data-id="${m.id}">
-                Fjern fra familien
+                ${m.venter ? "Trekk tilbake invitasjonen" : "Fjern fra familien"}
               </button>
             </div>`}
         </article>`;
@@ -74,8 +80,8 @@ function tegnInviter() {
     boks.innerHTML = `
       <div class="kort">
         <h3>Ingen ledige plasser</h3>
-        <p class="liten">Alle ${hent().familie.plasser} plassene er i bruk.
-          Fjern noen først hvis du vil invitere en ny.</p>
+        <p class="liten">Alle ${hent().familie.plasser} plassene er i bruk eller
+          reservert. Fjern noen først hvis du vil invitere en ny.</p>
       </div>`;
     return;
   }
@@ -83,8 +89,9 @@ function tegnInviter() {
   boks.innerHTML = `
     <div class="kort">
       <h3>Inviter noen</h3>
-      <p class="liten">De får en e-post fra Subrite med en lenke, og lager sin egen
-        konto. Du kan trekke invitasjonen tilbake så lenge den ikke er besvart.</p>
+      <p class="liten">De får en e-post fra ${esc(hent().skaper.navn)} med en lenke,
+        og lager sin egen konto. Du kan trekke invitasjonen tilbake så lenge den
+        ikke er besvart.</p>
       <div class="felt">
         <label for="nytt-navn">Navn</label>
         <input id="nytt-navn" type="text" autocomplete="off">
@@ -110,21 +117,21 @@ document.addEventListener("click", async (e) => {
     const m = hent().familie.medlemmer.find((x) => x.id === knapp.dataset.id);
     if (!m) return;
 
-    const tilgang = tilgangFor(m.navn);
-    const mister = tilgang.length
-      ? ` ${m.navn} mister tilgangen til ${tilgang.join(" og ")}.`
-      : "";
-
     const ja = await bekreft({
-      tittel: `Fjerne ${m.navn} fra familien?`,
-      tekst: `Plassen blir ledig med én gang.${mister} Du kan invitere ${m.navn} på nytt senere.`,
-      bekreftTekst: "Ja, fjern",
+      tittel: m.venter
+        ? `Trekke tilbake invitasjonen til ${m.navn}?`
+        : `Fjerne ${m.navn} fra familien?`,
+      tekst: m.venter
+        ? `Lenken slutter å virke, og plassen blir ledig med én gang.`
+        : `Plassen blir ledig med én gang, og ${m.navn} mister tilgangen til `
+          + `${hent().medlemskap.navn}. Du kan invitere ${m.navn} på nytt senere.`,
+      bekreftTekst: m.venter ? "Ja, trekk tilbake" : "Ja, fjern",
       fare: true,
     });
     if (!ja) return;
 
     fjernMedlem(m.id);
-    beskjed(`${m.navn} er fjernet fra familien.`);
+    beskjed(m.venter ? "Invitasjonen er trukket tilbake." : `${m.navn} er fjernet.`);
     tegn();
   }
 

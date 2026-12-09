@@ -1,50 +1,60 @@
 /* ============================================================
-   nav.js — hovedmenyen og bunnteksten, like på alle sidene
-
-   Hver side kaller tegnNav("minside") og tegnFot() ved oppstart.
-
-   Menyen ligger i toppen med tekst, ikke ikoner. På en nettside
-   på laptop er det plass til å si hva lenkene fører til, og et
-   ikon uten tekst er bare en gåte brukeren må løse.
+   nav.js — topplinje, sidemeny og bunntekst, like på alle sidene
+   Hver side kaller tegnNav("oversikt") og tegnFot().
    ============================================================ */
 
-import { hent } from "./state.js";
+import { hent, ubetalte } from "./state.js";
 
 const SIDER = [
-  { id: "minside",       tekst: "Min side",      fil: "index.html" },
-  { id: "familie",       tekst: "Familien",      fil: "familie.html" },
-  { id: "fakturaer",     tekst: "Fakturaer",     fil: "fakturaer.html" },
-  { id: "innstillinger", tekst: "Innstillinger", fil: "innstillinger.html" },
-  { id: "hjelp",         tekst: "Hjelp",         fil: "hjelp.html" },
+  { id: "oversikt",      tekst: "Oversikt",                fil: "index.html" },
+  { id: "abonnement",    tekst: "Abonnement",              fil: "abonnement.html" },
+  { id: "fakturaer",     tekst: "Betaling og fakturaer",   fil: "fakturaer.html", teller: true },
+  { id: "familie",       tekst: "Familie",                 fil: "familie.html" },
+  { id: "lagret",        tekst: "Lagret innhold",          fil: "lagret.html" },
+  { id: "hjelp",         tekst: "Spørsmål og svar",        fil: "hjelp.html" },
+  { id: "innstillinger", tekst: "Profil og innstillinger", fil: "innstillinger.html" },
 ];
 
-function initialer(navn) {
-  return navn.split(" ").map((o) => o[0]).join("").slice(0, 2).toUpperCase();
-}
-
 export function tegnNav(aktivSide) {
+  const s = hent();
+  const antall = ubetalte().length;
+
   const topp = document.querySelector(".topp");
-  if (!topp) return;
+  if (topp) {
+    topp.innerHTML = `
+      <span class="skapernavn">${s.skaper.navn}</span>
+      <span class="toppskille">/</span>
+      <span class="sidetittel">Min side</span>
+      <a class="profil" href="innstillinger.html"
+         aria-label="Profil og innstillinger">${s.bruker.navn[0].toUpperCase()}</a>`;
+  }
 
-  topp.innerHTML = `
-    <a class="merke" href="index.html">Subrite</a>
-
-    <nav class="meny" aria-label="Hovedmeny">
-      ${SIDER.map((s) => `
-        <a href="${s.fil}"${s.id === aktivSide ? ' aria-current="page"' : ""}>${s.tekst}</a>`).join("")}
-    </nav>
-
-    <a class="profil" href="innstillinger.html"
-       aria-label="Profilen din og innstillinger">${initialer(hent().bruker.navn)}</a>`;
+  const meny = document.querySelector(".sidemeny");
+  if (meny) {
+    meny.innerHTML = SIDER.map((side) => `
+      <a href="${side.fil}"${side.id === aktivSide ? ' aria-current="page"' : ""}>
+        <span>${side.tekst}</span>
+        ${side.teller && antall
+          ? `<span class="teller" aria-label="${antall} ubetalt">${antall}</span>`
+          : ""}
+      </a>`).join("");
+  }
 }
 
 export function tegnFot() {
+  const s = hent();
   const fot = document.createElement("footer");
   fot.className = "fot";
   fot.innerHTML = `
     <div class="fotinnhold">
-      <span><strong>Subrite</strong> — abonnementene dine samlet ett sted</span>
-      <span>Kundeservice 22 00 11 90, hverdager 9–15</span>
+      <span>${s.skaper.selskap}</span>
+      <span>Org.nr. ${s.skaper.orgnr}</span>
+      <span>Levert av Subrite</span>
+      <span class="fotlenker">
+        <a href="hjelp.html">Spørsmål og svar</a>
+        <a href="hjelp.html">Kundeservice</a>
+        <a href="hjelp.html">Personvern</a>
+      </span>
     </div>`;
   document.body.appendChild(fot);
 }

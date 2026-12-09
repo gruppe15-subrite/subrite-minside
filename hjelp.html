@@ -7,12 +7,25 @@
     <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-
-    <header class="topp">
-        <span class="merke">Subrite</span>
-    </header>
     <header class="topp"></header>
-    
-    <script type="module" src="js/hjelp.js"></script>
+
+    <div class="ramme">
+        <nav class="sidemeny" aria-label="Hovedmeny"></nav>
+
+        <main class="innhold">
+            <h1>Hei, <span id="hilsen-navn"></span></h1>
+            <p class="liten">Dette er Min side for medlemskapet ditt hos
+               <span id="skaper"></span>.</p>
+
+            <section id="status"></section>
+            <div class="kolonner">
+                <section id="medlemskap"></section>
+                <section id="familie"></section>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="js/minside.js"></script>
+     <script type="module" src="js/hjelp.js"></script>
 </body>
 </html>

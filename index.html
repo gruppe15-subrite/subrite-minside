@@ -3,31 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subrite</title>
+    <title>Min side — Emilie Voe Nereng</title>
     <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-    <header class="topp">
-        <span class="merke">Subrite</span>
-    </header>
     <header class="topp"></header>
 
-    <main class="side">
-        <h1 id="hilsen">Hei.</h1>
-        <section id="status"></section>
-        <section id="betalingslinje"></section>
+    <div class="ramme">
+        <nav class="sidemeny" aria-label="Hovedmeny"></nav>
 
-        <div class="kolonner">
-            <div>
-                <h2 class="avsnitt">Dine abonnementer</h2>
-                <section id="abonnementer"></section>
-            </div>
-            <div>
-                <h2 class="avsnitt">Familien</h2>
+        <main class="innhold">
+            <h1>Hei, <span id="hilsen"></span></h1>
+            <p class="liten">Dette er Min side for medlemskapet ditt hos
+               <span id="skaper"></span>.</p>
+
+            <section id="status"></section>
+
+            <div class="kolonner">
+                <section id="medlemskap"></section>
                 <section id="familie"></section>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
     <script type="module" src="js/minside.js"></script>
 </body>
