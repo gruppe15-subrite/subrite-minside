@@ -23,6 +23,11 @@ function merkelapp(status) {
   return "Aktivt";
 }
 
+function tilgang(abo) {
+  if (!abo.deltMed.length) return "bare du har tilgang"; 
+  return abo.deltMed.join(" og ") + " har tilgang"; 
+}
+
 /* ---- Betalingslinja ----------------------------------------- */
 
 function tegnLinje() {
@@ -60,7 +65,7 @@ function tegnAbonnementer() {
           <span class="ikon" style="background:${abo.farge}">${abo.navn[0]}</span>
           <span class="vokse">
             <strong class="navn">${abo.navn}</strong>
-            <span class="pris">${abo.deltMed.length ? "Delt med " + abo.deltMed.join(" og ") : "Bare deg"}</span>
+            <span class="pris">${kr(abo.pris)} i måneden · ${tilgang(abo)}</span>
           </span>
           <span class="lapp ${abo.status}">${merkelapp(abo.status)}</span>
         </div>
@@ -79,19 +84,22 @@ function tegnFamilie() {
 
   document.getElementById("familie").innerHTML = `
     <div class="kort">
-      <p class="pris">Du betaler. Familien kan logge inn på egen konto og
-        se abonnementene som er delt med dem.</p>
-      <p class="pris">${fam.medlemmer.length} av ${fam.plasser} plasser brukt</p>
+      <p class="liten">Du betaler for husstanden. Hver av dem logger inn med
+        egen konto og ser bare det du har gitt dem tilgang til.</p>
+      <p class="liten"><strong>${fam.medlemmer.length} av ${fam.plasser} plasser brukt</strong></p>
       <ul class="rader">
         ${fam.medlemmer.map((m) => `
           <li>
             <span class="ikon rund" style="background:${m.farge}">${m.navn[0]}</span>
             <span class="vokse">
-              <strong class="navn">${m.navn} <span class="rolle">(${m.rolle})</span></strong>
-              ${m.venter ? '<span class="pris">Avventer svar</span>' : ""}
+              <strong class="navn">${m.navn} <span class="rolle">${m.rolle}</span></strong>
+              ${m.venter ? '<span class="pris">Invitasjon ikke besvart ennå</span>' : ""}
             </span>
           </li>`).join("")}
       </ul>
+      <div class="knapperad">
+        <a class="knapp-sekundar" href="familie.html">Se hele familieoversikten</a>
+      </div>
     </div>`;
 }
 
@@ -184,6 +192,10 @@ document.addEventListener("click", async (e) => {
   }
 
   if (handling === "oppsi") {
+    const mister = abo.deltMed.length
+      ? ` Da mister ${abo.deltMed.join(" og ")} tilgangen sin.`
+      : "";
+
     const ja = await bekreft({
       tittel: `Si opp ${abo.navn}?`,
       tekst: `Du har tilgang til ${trekk}. Etter det stopper trekket på ${abo.pris} kr i måneden. Du kan angre fram til den datoen.`,
