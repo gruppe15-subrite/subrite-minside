@@ -176,8 +176,8 @@ Fra forbedringspunktene etter ekspert-testen (Dokumentasjon 2):
 | 2 | Visuell tilstandsendring etter pause/oppsigelse | hver side | ferdig på Min side |
 | 3 | Tilstand for utløpt betalingskort | `minside.js`, `innstillinger.js` | varselet står, skjemaet mangler |
 | 4 | Tekst i navigasjonen, ikke bare ikoner | `nav.js` | ferdig |
-| 5 | Klikkbare podkast-kort, FAQ og innstillingskort | `hjelp.js`, `innstillinger.js` | ikke påbegynt |
-| 6 | Legg til og fjern familiemedlemmer | `familie.js` | ikke påbegynt |
+| 5 | Innstillingskort | `hjelp.js`, `innstillinger.js` |  påbegynt |
+| 6 | Legg til og fjern familiemedlemmer | `familie.js` | ferdig  |
 
 ### Fra brukertilbakemeldingen (des. 2026)
 
