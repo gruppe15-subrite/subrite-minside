@@ -11,7 +11,7 @@
   max-width: 320px;
 }
 
-.kortvisning.utgaar { background: var(--stopp); }
+.kortvisning.utgår { background: var(--stopp); }
 
 .korttype   { font-size: var(--t-liten); opacity: .85; }
 .kortnummer { font-size: var(--t-h3); letter-spacing: .08em; }
@@ -23,4 +23,4 @@
   margin-top: var(--luft-4);
   padding-top: var(--luft-3);
   border-top: 1px solid var(--strek);
-}
+}

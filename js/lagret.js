@@ -4,20 +4,20 @@
    TODO: hjertet fra prototypen, så man kan fjerne noe fra lista.
    ============================================================ */
 
-import { tegnNav, tegnFot } from "./nav.js";
-import { esc } from "./ui.js";
+import { visMeny, visFooter } from "./nav.js";
+import { tryggTekst } from "./ui.js";
 import { hent } from "./state.js";
 
-function tegn() {
+function visLagret() {
   const liste = hent().lagret;
 
   document.getElementById("lagret").innerHTML = liste.length
-    ? liste.map((l) => `
+    ? liste.map((innhold) => `
         <article class="kort">
           <div class="rad">
             <span class="vokse">
-              <strong class="navn">${esc(l.tittel)}</strong>
-              <span class="pris">${esc(l.type)} · lagret ${esc(l.dato)}</span>
+              <strong class="navn">${tryggTekst(innhold.tittel)}</strong>
+              <span class="pris">${tryggTekst(innhold.type)} · lagret ${tryggTekst(innhold.dato)}</span>
             </span>
           </div>
         </article>`).join("")
@@ -27,6 +27,6 @@ function tegn() {
        </div>`;
 }
 
-tegnNav("lagret");
-tegnFot();
-tegn();
+visMeny("lagret");
+visFooter();
+visLagret();

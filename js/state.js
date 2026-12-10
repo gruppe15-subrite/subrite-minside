@@ -5,12 +5,12 @@
 
 import { START } from "./data.js";
 
-const NOKKEL = "subrite-minside-v4";
+const NØKKEL = "subrite-minside-v6";
 const FARGER = ["#a8174b", "#5b3fa8", "#9c5410", "#2f7d4f", "#9c2a8c"];
 
 function les() {
   try {
-    return JSON.parse(localStorage.getItem(NOKKEL)) ?? structuredClone(START);
+    return JSON.parse(localStorage.getItem(NØKKEL)) ?? structuredClone(START);
   } catch {
     return structuredClone(START);     // privat nettlesing nekter localStorage
   }
@@ -18,7 +18,7 @@ function les() {
 
 function skriv(data) {
   try {
-    localStorage.setItem(NOKKEL, JSON.stringify(data));
+    localStorage.setItem(NØKKEL, JSON.stringify(data));
   } catch { /* ingen lagring, men sida virker */ }
 }
 
@@ -39,21 +39,21 @@ export function kr(tall) {
   return tall.toLocaleString("no-NO") + " kr";
 }
 
-export function datoTekst(d) {
-  return d.toLocaleDateString("no-NO", { day: "numeric", month: "long" });
+export function datoMedOrd(dato) {
+  return dato.toLocaleDateString("no-NO", { day: "numeric", month: "long" });
 }
 
-export function kortDato(d) {
-  return d.toLocaleDateString("no-NO", { day: "2-digit", month: "2-digit" });
+export function datoMedTall(dato) {
+  return dato.toLocaleDateString("no-NO", { day: "2-digit", month: "2-digit" });
 }
 
 /* ---- Medlemskapet --------------------------------------------- */
 
 export function nesteTrekk() {
-  const naa = new Date();
-  const d = new Date(naa.getFullYear(), naa.getMonth(), data.medlemskap.trekkdag);
-  if (d <= naa) d.setMonth(d.getMonth() + 1);
-  return d;
+  const nå = new Date();
+  const trekk = new Date(nå.getFullYear(), nå.getMonth(), data.medlemskap.trekkdag);
+  if (trekk <= nå) trekk.setMonth(trekk.getMonth() + 1);   // allerede passert: neste måned
+  return trekk;
 }
 
 export function aktivTil() {
@@ -69,11 +69,11 @@ export function settMedlemskap(status) {
 
 /** Siste dag kortet er gyldig. 11/2026 betyr ut november. */
 export function kortGyldigTil() {
-  const k = data.kort;
-  return new Date(k.utloperAar, k.utloperManed, 0);
+  const kort = data.kort;
+  return new Date(kort.utløperÅr, kort.utløperMåned, 0);
 }
 
-export function kortetUtloperSnart() {
+export function kortetUtløperSnart() {
   return kortGyldigTil() < nesteTrekk();
 }
 
@@ -81,44 +81,61 @@ export function kortetUtloperSnart() {
  * Lagrer kortet. Legg merke til hva som IKKE kommer inn hit:
  * kortnummeret og CVC. Bare type, fire siste og utløpsdato.
  */
-export function oppdaterKort({ type, sisteFire, utloperManed, utloperAar }) {
-  data.kort = { type, sisteFire, utloperManed, utloperAar };
+export function oppdaterKort({ type, sisteFire, utløperMåned, utløperÅr }) {
+  data.kort = { type, sisteFire, utløperMåned, utløperÅr };
   skriv(data);
+}
+
+/* ---- Spørsmål og svar ------------------------------------------ */
+
+/**
+ * Spørsmålene endres aldri av brukeren. Mangler de i lagrede data
+ * (lagret før de ble lagt til), brukes startdataene.
+ */
+export function spørsmål() {
+  return data.spørsmål ?? START.spørsmål;
 }
 
 /* ---- Fakturaer -------------------------------------------------- */
 
+/** Alle fakturaene, nyeste først */
 export function fakturaer() {
-  return [...data.fakturaer].sort((a, b) => b.dato.localeCompare(a.dato));
+  const kopi = [...data.fakturaer];   // sort() endrer lista, så vi sorterer en kopi
+  return kopi.sort((faktura1, faktura2) => faktura2.dato.localeCompare(faktura1.dato));
 }
 
 export function ubetalte() {
-  return data.fakturaer.filter((f) => f.status === "ubetalt");
+  return data.fakturaer.filter((faktura) => faktura.status === "ubetalt");
 }
 
 export function betal(id) {
-  const f = data.fakturaer.find((x) => x.id === id);
-  if (!f || f.status === "betalt") return;
-  f.status = "betalt";
+  const faktura = data.fakturaer.find((faktura) => faktura.id === id);
+  if (!faktura || faktura.status === "betalt") return;
+  faktura.status = "betalt";
   skriv(data);
 }
 
-export function betaltIAar() {
-  const aar = String(new Date().getFullYear());
-  return data.fakturaer
-    .filter((f) => f.status === "betalt" && f.dato.startsWith(aar))
-    .reduce((sum, f) => sum + f.belop, 0);
+export function betaltIÅr() {
+  const iÅr = String(new Date().getFullYear());
+  let sum = 0;
+
+  for (const faktura of data.fakturaer) {
+    if (faktura.status === "betalt" && faktura.dato.startsWith(iÅr)) {
+      sum += faktura.beløp;
+    }
+  }
+  return sum;
 }
 
 /* ---- Familien ---------------------------------------------------- */
 
 /** Bekreftede medlemmer. Inviterte som ikke har svart teller ikke som brukt. */
-export function brukteePlasser() {
-  return data.familie.medlemmer.filter((m) => !m.venter).length;
+export function bruktePlasser() {
+  return data.familie.medlemmer.filter((medlem) => !medlem.venter).length;
 }
 
 export function ventende() {
-  return data.familie.medlemmer.filter((m) => m.venter);
+  return data.familie.medlemmer.filter((medlem) => medlem.venter);
 }
 
 /** En ubesvart invitasjon holder av plassen, så man ikke kan overbooke. */
@@ -140,10 +157,10 @@ export function leggTilMedlem(navn) {
 }
 
 export function fjernMedlem(id) {
-  const m = data.familie.medlemmer.find((x) => x.id === id);
-  if (!m || m.eier) return;
+  const medlem = data.familie.medlemmer.find((medlem) => medlem.id === id);
+  if (!medlem || medlem.eier) return;
 
-  data.familie.medlemmer = data.familie.medlemmer.filter((x) => x.id !== id);
+  data.familie.medlemmer = data.familie.medlemmer.filter((medlem) => medlem.id !== id);
   skriv(data);
 }
 
@@ -152,7 +169,7 @@ export function fjernMedlem(id) {
 export function settNavn(navn) {
   const rent = navn.trim();
   data.bruker.navn = rent;
-  const eier = data.familie.medlemmer.find((m) => m.eier);
+  const eier = data.familie.medlemmer.find((medlem) => medlem.eier);
   if (eier) eier.navn = rent;      // eieren og brukeren er samme person
   skriv(data);
-}
+}

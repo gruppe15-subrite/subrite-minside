@@ -24,13 +24,13 @@
 
   /* --- Merke --- */
   --merke:      #a8174b;   /* 7.3:1 med hvit tekst, 6.0:1 mot --merke-lys */
-  --merke-mork: #8a1240;
+  --merke-mørk: #8a1240;
   --merke-lys:  #fbe4ec;
 
   /* --- Tilstander --- */
   --varsel:      #f5e663;  /* 14.3:1 med --tekst oppå */
   --varsel-lys:  #fdf4d8;
-  --varsel-mork: #6e5200;  /* 6.6:1 mot --varsel-lys */
+  --varsel-mørk: #6e5200;  /* 6.6:1 mot --varsel-lys */
   --stopp:       #9c2a2f;  /* 7.5:1 mot --kort */
   --stopp-lys:   #fbecec;
 
@@ -249,7 +249,7 @@ p  { margin: 0 0 var(--luft-2); }
 .knapp-sekundar { background: var(--kort);  color: var(--merke);  border: 1px solid var(--merke); }
 .knapp-fare     { background: var(--kort);  color: var(--stopp);  border: 1px solid #e8c9c9; }
 
-.knapp:hover          { background: var(--merke-mork); border-color: var(--merke-mork); }
+.knapp:hover          { background: var(--merke-mørk); border-color: var(--merke-mørk); }
 .knapp-sekundar:hover { background: var(--merke-lys); }
 
 .knapperad { display: flex; gap: var(--luft-2); margin-top: var(--luft-3); }
@@ -272,8 +272,8 @@ p  { margin: 0 0 var(--luft-2); }
 
 .lapp.aktiv   { background: var(--merke-lys);  color: var(--merke); }
 .lapp.gul     { background: var(--varsel);     color: var(--tekst); }
-.lapp.pauset  { background: var(--varsel-lys); color: var(--varsel-mork); }
-.lapp.utlopt,
+.lapp.pauset  { background: var(--varsel-lys); color: var(--varsel-mørk); }
+.lapp.utløpt,
 .lapp.oppsagt { background: var(--stopp-lys);  color: var(--stopp); }
 
 /* ---- Ikoner og rader -------------------------------------------- */
@@ -445,4 +445,4 @@ p  { margin: 0 0 var(--luft-2); }
   text-decoration: none;
   font-size: var(--t-h3);
   line-height: 1;
-}
+}

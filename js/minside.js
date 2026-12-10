@@ -3,33 +3,33 @@
 
    Mønsteret de andre sidene følger:
      1. importer fra state.js og ui.js
-     2. én tegn()-funksjon bygger hele sida fra tilstanden
-     3. klikk endrer tilstanden og kaller tegn() på nytt
+     2. én vis<Side>()-funksjon bygger hele sida fra tilstanden
+        (her visOversikt(), på familie.html visFamilie() osv.)
+     3. klikk endrer tilstanden og kaller vis<Side>() på nytt
    ============================================================ */
 
-import { tegnNav, tegnFot } from "./nav.js";
-import { esc } from "./ui.js";
+import { visMeny, visFooter } from "./nav.js";
+import { tryggTekst } from "./ui.js";
 import {
-  hent, kr, datoTekst, kortDato, nesteTrekk, aktivTil,
-  kortetUtloperSnart, ubetalte, brukteePlasser, ventende, ledigePlasser,
+  hent, kr, datoMedOrd, datoMedTall, nesteTrekk, aktivTil,
+  kortetUtløperSnart, ubetalte, bruktePlasser, ventende, ledigePlasser,
 } from "./state.js";
 
 /* ---- Varselet øverst ------------------------------------------ */
 
-function tegnStatus() {
+function visStatusvarsel() {
   const boks = document.getElementById("status");
-  const uten = ubetalte();
+  const ubetalt = ubetalte();
 
-  if (!uten.length && !kortetUtloperSnart()) {
+  if (!ubetalt.length && !kortetUtløperSnart()) {
     boks.innerHTML = "";
     return;
   }
 
-  const k = hent().kort;
   const frist = aktivTil();
 
-  const tittel = uten.length
-    ? `Vi fikk ikke trukket ${kr(uten[0].belop)}`
+  const tittel = ubetalt.length
+    ? `Vi fikk ikke trukket ${kr(ubetalt[0].beløp)}`
     : "Kortet ditt utløper snart";
 
   boks.innerHTML = `
@@ -37,7 +37,7 @@ function tegnStatus() {
       <span class="tegn" aria-hidden="true">&#9888;</span>
       <span class="vokse">
         <strong>${tittel}</strong>
-        <span>Kortet ditt er utløpt. Oppdater det innen ${datoTekst(frist)}
+        <span>Kortet ditt er utløpt. Oppdater det innen ${datoMedOrd(frist)}
           for å beholde tilgangen din.</span>
       </span>
       <a class="knapp" href="innstillinger.html">Oppdater kort</a>
@@ -46,30 +46,30 @@ function tegnStatus() {
 
 /* ---- Medlemskapet ---------------------------------------------- */
 
-function tegnMedlemskap() {
-  const m = hent().medlemskap;
-  const k = hent().kort;
-  const utloper = kortetUtloperSnart();
+function visMedlemskap() {
+  const medlemskap = hent().medlemskap;
+  const kort = hent().kort;
+  const utløper = kortetUtløperSnart();
 
   document.getElementById("medlemskap").innerHTML = `
     <div class="kort">
       <div class="rad">
-        <h3>${esc(m.navn)}</h3>
-        <span class="lapp gul">Aktiv til ${kortDato(aktivTil())}</span>
+        <h3>${tryggTekst(medlemskap.navn)}</h3>
+        <span class="lapp gul">Aktiv til ${datoMedTall(aktivTil())}</span>
       </div>
 
-      <p class="prisstor">${kr(m.pris)} <span class="enhet">/ mnd</span></p>
+      <p class="prisstor">${kr(medlemskap.pris)} <span class="enhet">/ mnd</span></p>
 
       <div class="fakta">
         <div>
           <span class="etikett">Neste trekk</span>
-          <span class="verdi">${datoTekst(nesteTrekk())}, ${kr(m.pris)}</span>
+          <span class="verdi">${datoMedOrd(nesteTrekk())}, ${kr(medlemskap.pris)}</span>
         </div>
         <div>
           <span class="etikett">Betaler med</span>
           <span class="verdi">
-            ${esc(k.type)} •• ${esc(k.sisteFire)}
-            ${utloper ? '<span class="lapp utlopt">Utløpt</span>' : ""}
+            ${tryggTekst(kort.type)} •• ${tryggTekst(kort.sisteFire)}
+            ${utløper ? '<span class="lapp utløpt">Utløpt</span>' : ""}
           </span>
         </div>
       </div>
@@ -82,19 +82,19 @@ function tegnMedlemskap() {
 
 /* ---- Familien --------------------------------------------------- */
 
-function tegnFamilie() {
-  const fam = hent().familie;
-  const brukt = brukteePlasser();
+function visFamilieboks() {
+  const familie = hent().familie;
+  const brukt = bruktePlasser();
   const venter = ventende();
 
-  const avatarer = fam.medlemmer
-    .filter((m) => !m.venter)
-    .map((m) => `
-      <span class="ikon liten" style="background:${m.farge}"
-            title="${esc(m.navn)}">${esc(m.navn[0])}</span>`).join("");
+  const avatarer = familie.medlemmer
+    .filter((medlem) => !medlem.venter)
+    .map((medlem) => `
+      <span class="ikon liten" style="background:${medlem.farge}"
+            title="${tryggTekst(medlem.navn)}">${tryggTekst(medlem.navn[0])}</span>`).join("");
 
   const ventetekst = venter.length
-    ? ` ${venter.map((m) => esc(m.navn)).join(" og ")} har ikke svart ennå.`
+    ? ` ${venter.map((medlem) => tryggTekst(medlem.navn)).join(" og ")} har ikke svart ennå.`
     : "";
 
   document.getElementById("familie").innerHTML = `
@@ -109,7 +109,7 @@ function tegnFamilie() {
           : ""}
       </div>
 
-      <p class="liten">${brukt} av ${fam.plasser} plasser brukt.${ventetekst}</p>
+      <p class="liten">${brukt} av ${familie.plasser} plasser brukt.${ventetekst}</p>
 
       <div class="knapperad">
         <a class="knapp-sekundar" href="familie.html">Se familien</a>
@@ -117,16 +117,16 @@ function tegnFamilie() {
     </div>`;
 }
 
-/* ---- Tegn hele sida ---------------------------------------------- */
+/* ---- Hele sida ----------------------------------------------------- */
 
-function tegn() {
+function visOversikt() {
   document.getElementById("hilsen").textContent = hent().bruker.navn;
   document.getElementById("skaper").textContent = hent().skaper.navn;
-  tegnStatus();
-  tegnMedlemskap();
-  tegnFamilie();
+  visStatusvarsel();
+  visMedlemskap();
+  visFamilieboks();
 }
 
-tegnNav("oversikt");
-tegnFot();
-tegn();
+visMeny("oversikt");
+visFooter();
+visOversikt();

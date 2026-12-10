@@ -7,21 +7,25 @@
    utløpsdato sendes videre til state.js.
    ============================================================ */
 
-import { tegnNav, tegnFot } from "./nav.js";
-import { bekreft, beskjed, esc } from "./ui.js";
+import { visMeny, visFooter } from "./nav.js";
+import { bekreft, beskjed, tryggTekst } from "./ui.js";
 import {
-  hent, oppdaterKort, settNavn, nullstill, kortetUtloperSnart, datoTekst,
+  hent, oppdaterKort, settNavn, nullstill, kortetUtløperSnart, datoMedOrd,
 } from "./state.js";
 
 /* ---- Validering --------------------------------------------- */
 
-/** Luhn-sjekk: fanger de fleste skrivefeil, ikke om kortet finnes. */
-function luhn(nummer) {
+/**
+ * Sjekker at det siste sifferet (kontrollsifferet) stemmer med resten.
+ * Bruker Luhn-algoritmen, som alle betalingskort følger. Fanger de fleste
+ * skrivefeil, men sier ikke om kortet faktisk finnes.
+ */
+function harGyldigKontrollsiffer(nummer) {
   let sum = 0;
   let annenhver = false;
 
-  for (let i = nummer.length - 1; i >= 0; i--) {
-    let siffer = Number(nummer[i]);
+  for (let posisjon = nummer.length - 1; posisjon >= 0; posisjon--) {
+    let siffer = Number(nummer[posisjon]);
     if (annenhver) {
       siffer *= 2;
       if (siffer > 9) siffer -= 9;
@@ -32,32 +36,52 @@ function luhn(nummer) {
   return sum % 10 === 0;
 }
 
+/**
+ * Finner kortselskapet ut fra de første sifrene i kortnummeret.
+ * ^ betyr «begynner med», [1-5] betyr «ett siffer fra 1 til 5».
+ */
+
+// Begynner med 4
+const VISA = /^4/;
+
+// Begynner med 51–55 eller 22–27
+const MASTERCARD = /^(5[1-5]|2[2-7])/;
+
+// Begynner med 34 eller 37
+const AMERICAN_EXPRESS = /^3[47]/;
+
 function korttype(nummer) {
-  if (/^4/.test(nummer))            return "Visa";
-  if (/^(5[1-5]|2[2-7])/.test(nummer)) return "Mastercard";
-  if (/^3[47]/.test(nummer))        return "American Express";
+  if (VISA.test(nummer)) {
+    return "Visa";
+  }
+  if (MASTERCARD.test(nummer)) {
+    return "Mastercard";
+  }
+  if (AMERICAN_EXPRESS.test(nummer)) {
+    return "American Express";
+  }
   return "Betalingskort";
 }
 
-/* ---- Tegning ------------------------------------------------- */
+/* ---- Vise innhold --------------------------------------------- */
 
-function tegnKort() {
-  const k = hent().kort;
-  const utloper = kortetUtloperSnart();
-  const naa = new Date();
-  const aar = naa.getFullYear();
+function visBetalingskort() {
+  const kort = hent().kort;
+  const utløper = kortetUtløperSnart();
+  const nå = new Date();
+  const år = nå.getFullYear();
 
   document.getElementById("kort").innerHTML = `
     <div class="kort">
       <h3>Betalingskort</h3>
 
-      <div class="kortvisning ${utloper ? "utgaar" : ""}">
-        <span class="korttype">${esc(k.type)}</span>
-        <span class="kortnummer">•••• •••• •••• ${esc(k.sisteFire)}</span>
-        <span class="kortdato">Utløper ${String(k.utloperManed).padStart(2, "0")}/${String(k.utloperAar).slice(-2)}</span>
+      <div class="kortvisning ${utløper ? "utgår" : ""}">
+        <span class="korttype">${tryggTekst(kort.type)}</span>
+        <span class="kortnummer">•••• •••• •••• ${tryggTekst(kort.sisteFire)}</span>
+        <span class="kortdato">Utløper ${String(kort.utløperMåned).padStart(2, "0")}/${String(kort.utløperÅr).slice(-2)}</span>
       </div>
 
-      ${utloper
+      ${utløper
         ? `<p class="liten advarsel">Kortet utløper før neste trekk. Oppdater det nå,
              ellers mislykkes trekket og abonnementene stopper.</p>`
         : `<p class="liten">Kortet er gyldig fram til neste trekk.</p>`}
@@ -73,17 +97,17 @@ function tegnKort() {
 
       <div class="feltrad">
         <div class="felt">
-          <label for="maaned">Måned</label>
-          <select id="maaned">
-            ${Array.from({ length: 12 }, (_, i) =>
-              `<option value="${i + 1}">${String(i + 1).padStart(2, "0")}</option>`).join("")}
+          <label for="måned">Måned</label>
+          <select id="måned">
+            ${Array.from({ length: 12 }, (_, indeks) =>
+              `<option value="${indeks + 1}">${String(indeks + 1).padStart(2, "0")}</option>`).join("")}
           </select>
         </div>
         <div class="felt">
-          <label for="aar">År</label>
-          <select id="aar">
-            ${Array.from({ length: 11 }, (_, i) =>
-              `<option value="${aar + i}">${aar + i}</option>`).join("")}
+          <label for="år">År</label>
+          <select id="år">
+            ${Array.from({ length: 11 }, (_, indeks) =>
+              `<option value="${år + indeks}">${år + indeks}</option>`).join("")}
           </select>
         </div>
         <div class="felt">
@@ -98,19 +122,19 @@ function tegnKort() {
         <button class="knapp" data-handling="lagre-kort">Lagre kortet</button>
       </div>
 
-      <p class="mikro">Vi lagrer aldri hele kortnummeret eller CVC — bare korttype,
+      <p class="mikro">Vi lagrer aldri hele kortnummeret eller CVC. Kun korttype,
         de fire siste sifrene og utløpsdatoen.</p>
     </div>`;
 }
 
-function tegnProfil() {
+function visProfil() {
   document.getElementById("profil").innerHTML = `
     <div class="kort">
       <h3>Navnet ditt</h3>
       <p class="liten">Dette vises i hilsenen og i familieoversikten.</p>
       <div class="felt">
         <label for="navn">Navn</label>
-        <input id="navn" type="text" value="${esc(hent().bruker.navn)}">
+        <input id="navn" type="text" value="${tryggTekst(hent().bruker.navn)}">
         <span class="feil" id="navn-feil"></span>
       </div>
       <div class="knapperad">
@@ -119,7 +143,7 @@ function tegnProfil() {
     </div>`;
 }
 
-function tegnPrototype() {
+function visNullstilling() {
   document.getElementById("prototype").innerHTML = `
     <div class="kort">
       <h3>Nullstill prototypen</h3>
@@ -131,35 +155,35 @@ function tegnPrototype() {
     </div>`;
 }
 
-function tegn() {
-  tegnKort();
-  tegnProfil();
-  tegnPrototype();
+function visInnstillinger() {
+  visBetalingskort();
+  visProfil();
+  visNullstilling();
 }
 
 /* ---- Handlinger ---------------------------------------------- */
 
-document.addEventListener("click", async (e) => {
-  const knapp = e.target.closest("[data-handling]");
+document.addEventListener("click", async (hendelse) => {
+  const knapp = hendelse.target.closest("[data-handling]");
   if (!knapp) return;
   const handling = knapp.dataset.handling;
 
   if (handling === "lagre-kort") {
-    const rent = document.getElementById("nummer").value.replace(/\s/g, "");
+    const kortnummer = document.getElementById("nummer").value.replace(/\s/g, "");
     const cvc = document.getElementById("cvc").value.trim();
-    const maaned = Number(document.getElementById("maaned").value);
-    const aar = Number(document.getElementById("aar").value);
+    const måned = Number(document.getElementById("måned").value);
+    const år = Number(document.getElementById("år").value);
 
     const nummerFeil = document.getElementById("nummer-feil");
     const datoFeil = document.getElementById("dato-feil");
     nummerFeil.textContent = "";
     datoFeil.textContent = "";
 
-    if (!/^\d{13,19}$/.test(rent)) {
+    if (!/^\d{13,19}$/.test(kortnummer)) {
       nummerFeil.textContent = "Kortnummer er mellom 13 og 19 siffer.";
       return;
     }
-    if (!luhn(rent)) {
+    if (!harGyldigKontrollsiffer(kortnummer)) {
       nummerFeil.textContent = "Nummeret ser ikke riktig ut. Sjekk sifrene en gang til.";
       return;
     }
@@ -167,21 +191,20 @@ document.addEventListener("click", async (e) => {
       datoFeil.textContent = "CVC er de tre sifrene på baksiden av kortet.";
       return;
     }
-    if (new Date(aar, maaned, 0) < new Date()) {
+    if (new Date(år, måned, 0) < new Date()) {
       datoFeil.textContent = "Utløpsdatoen har allerede passert.";
       return;
     }
 
     // Her stopper kortnummeret og CVC. Bare de fire linjene under lagres.
     oppdaterKort({
-      type: korttype(rent),
-      sisteFire: rent.slice(-4),
-      utloperManed: maaned,
-      utloperAar: aar,
+      type: korttype(kortnummer),
+      sisteFire: kortnummer.slice(-4),
+      utløperMåned: måned,
+      utløperÅr: år,
     });
-
     beskjed("Kortet er oppdatert.");
-    tegn();
+    visInnstillinger();
   }
 
   if (handling === "lagre-navn") {
@@ -194,11 +217,10 @@ document.addEventListener("click", async (e) => {
       felt.focus();
       return;
     }
-
     settNavn(navn);
     beskjed("Navnet er lagret.");
-    tegnNav("innstillinger");
-    tegn();
+    visMeny("innstillinger");
+    visInnstillinger();
   }
 
   if (handling === "nullstill") {
@@ -212,11 +234,11 @@ document.addEventListener("click", async (e) => {
 
     nullstill();
     beskjed("Prototypen er nullstilt.");
-    tegnNav("innstillinger");
-    tegn();
+    visMeny("innstillinger");
+    visInnstillinger();
   }
 });
 
-tegnNav("innstillinger");
-tegnFot();
-tegn();
+visMeny("innstillinger");
+visFooter();
+visInnstillinger();

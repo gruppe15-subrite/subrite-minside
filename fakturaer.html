@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fakturaer</title>
+    <title>Betaling og fakturaer</title>
     <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
@@ -13,19 +13,12 @@
         <nav class="sidemeny" aria-label="Hovedmeny"></nav>
 
         <main class="innhold">
-            <h1>Hei, <span id="hilsen-navn"></span></h1>
-            <p class="liten">Dette er Min side for medlemskapet ditt hos
-               <span id="skaper"></span>.</p>
-
-            <section id="status"></section>
-            <div class="kolonner">
-                <section id="medlemskap"></section>
-                <section id="familie"></section>
-            </div>
+            <h1>Betaling og fakturaer</h1>
+            <p class="liten" id="betalt-i-år"></p>
+            <section id="fakturaliste"></section>
         </main>
     </div>
 
-    <script type="module" src="js/minside.js"></script>
-     <script type="module" src="js/fakturaer.js"></script>
+    <script type="module" src="js/fakturaer.js"></script>
 </body>
 </html>

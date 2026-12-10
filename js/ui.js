@@ -3,7 +3,7 @@
    ============================================================ */
 
 export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei, behold", fare = false }) {
-  return new Promise((resolve) => {
+  return new Promise((giSvar) => {
     const bakgrunn = document.createElement("div");
     bakgrunn.className = "bekreft-bakgrunn";
     bakgrunn.innerHTML = `
@@ -19,17 +19,17 @@ export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei
     function lukk(svar) {
       bakgrunn.remove();
       document.removeEventListener("keydown", vedTast);
-      resolve(svar);
+      giSvar(svar);
     }
 
-    function vedTast(e) {
-      if (e.key === "Escape") lukk(false);
+    function vedTast(hendelse) {
+      if (hendelse.key === "Escape") lukk(false);
     }
 
-    bakgrunn.addEventListener("click", (e) => {
-      const knapp = e.target.closest("[data-svar]");
+    bakgrunn.addEventListener("click", (hendelse) => {
+      const knapp = hendelse.target.closest("[data-svar]");
       if (knapp) return lukk(knapp.dataset.svar === "ja");
-      if (e.target === bakgrunn) lukk(false);
+      if (hendelse.target === bakgrunn) lukk(false);
     });
     document.addEventListener("keydown", vedTast);
 
@@ -39,14 +39,15 @@ export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei
 }
 
 /**
- * Alt en bruker har skrevet må escapes før det blir HTML.
- * Uten dette kan et familiemedlem hete <img onerror=...> og
+ * Gjør tekst trygg å sette inn i HTML: tegn som < og > blir gjort om
+ * til vanlig tekst, så nettleseren ikke tror de er HTML-kode.
+ * Alt en bruker har skrevet må gjennom denne. Uten den kan et familiemedlem hete <img onerror=...> og
  * kjøre kode hos alle andre i husstanden.
  */
-export function esc(tekst) {
-  return String(tekst ?? "").replace(/[&<>"']/g, (c) => ({
+export function tryggTekst(tekst) {
+  return String(tekst ?? "").replace(/[&<>"']/g, (tegn) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
+  }[tegn]));
 }
 
 /** Kort beskjed nedert på skjermen etter en handling */
