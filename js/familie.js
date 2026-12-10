@@ -3,34 +3,34 @@
    Dekker US-6, US-7, US-8 og forbedringspunkt 6.
    ============================================================ */
 
-import { tegnNav, tegnFot } from "./nav.js";
-import { bekreft, beskjed, esc } from "./ui.js";
+import { visMeny, visFooter } from "./nav.js";
+import { bekreft, beskjed, tryggTekst } from "./ui.js";
 import {
-  hent, brukteePlasser, ventende, ledigePlasser, leggTilMedlem, fjernMedlem,
+  hent, bruktePlasser, ventende, ledigePlasser, leggTilMedlem, fjernMedlem,
 } from "./state.js";
 
-function tegnOversikt() {
-  const fam = hent().familie;
-  const brukt = brukteePlasser();
+function visPlassoversikt() {
+  const familie = hent().familie;
+  const brukt = bruktePlasser();
   const venter = ventende();
 
-  const prikker = Array.from({ length: fam.plasser }, (_, i) => {
-    const m = fam.medlemmer[i];
-    if (!m) return `<li class="ledig" title="Ledig plass"></li>`;
-    if (m.venter) return `
-      <li class="venter" style="border-color:${m.farge};color:${m.farge}"
-          title="${esc(m.navn)} har ikke svart">${esc(m.navn[0])}</li>`;
-    return `<li style="background:${m.farge}" title="${esc(m.navn)}">${esc(m.navn[0])}</li>`;
+  const prikker = Array.from({ length: familie.plasser }, (_, plassnummer) => {
+    const medlem = familie.medlemmer[plassnummer];
+    if (!medlem) return `<li class="ledig" title="Ledig plass"></li>`;
+    if (medlem.venter) return `
+      <li class="venter" style="border-color:${medlem.farge};color:${medlem.farge}"
+          title="${tryggTekst(medlem.navn)} har ikke svart">${tryggTekst(medlem.navn[0])}</li>`;
+    return `<li style="background:${medlem.farge}" title="${tryggTekst(medlem.navn)}">${tryggTekst(medlem.navn[0])}</li>`;
   }).join("");
 
   document.getElementById("oversikt").innerHTML = `
     <div class="kort">
-      <h3>${brukt} av ${fam.plasser} plasser brukt</h3>
+      <h3>${brukt} av ${familie.plasser} plasser brukt</h3>
       <p class="liten">Du betaler for husstanden. Hver av dem logger inn med egen
-        konto og får tilgang til ${esc(hent().medlemskap.navn)}.</p>
+        konto og får tilgang til ${tryggTekst(hent().medlemskap.navn)}.</p>
       <ul class="plasser">${prikker}</ul>
       ${venter.length
-        ? `<p class="liten">${venter.map((m) => esc(m.navn)).join(" og ")}
+        ? `<p class="liten">${venter.map((medlem) => tryggTekst(medlem.navn)).join(" og ")}
              har ikke svart på invitasjonen ennå. Plassen står reservert så lenge.</p>`
         : ""}
       ${ledigePlasser()
@@ -39,41 +39,41 @@ function tegnOversikt() {
     </div>`;
 }
 
-function tegnMedlemmer() {
+function visMedlemmer() {
   document.getElementById("medlemmer").innerHTML = hent().familie.medlemmer
-    .map((m) => {
-      const status = m.eier
+    .map((medlem) => {
+      const status = medlem.eier
         ? `<span class="lapp aktiv">Deg</span>`
-        : m.venter
+        : medlem.venter
           ? `<span class="lapp pauset">Venter på svar</span>`
           : "";
 
-      const linje = m.venter
+      const linje = medlem.venter
         ? "Har ikke svart på invitasjonen ennå."
-        : `Har tilgang til ${esc(hent().medlemskap.navn)}.`;
+        : `Har tilgang til ${tryggTekst(hent().medlemskap.navn)}.`;
 
       return `
         <article class="kort">
           <div class="rad">
-            <span class="ikon" style="background:${m.farge}">${esc(m.navn[0])}</span>
+            <span class="ikon" style="background:${medlem.farge}">${tryggTekst(medlem.navn[0])}</span>
             <span class="vokse">
-              <strong class="navn">${esc(m.navn)}
-                ${m.alder ? `<span class="rolle">${m.alder} år</span>` : ""}</strong>
+              <strong class="navn">${tryggTekst(medlem.navn)}
+                ${medlem.alder ? `<span class="rolle">${medlem.alder} år</span>` : ""}</strong>
               <span class="pris">${linje}</span>
             </span>
             ${status}
           </div>
-          ${m.eier ? "" : `
+          ${medlem.eier ? "" : `
             <div class="knapperad">
-              <button class="knapp-fare" data-handling="fjern" data-id="${m.id}">
-                ${m.venter ? "Trekk tilbake invitasjonen" : "Fjern fra familien"}
+              <button class="knapp-fare" data-handling="fjern" data-id="${medlem.id}">
+                ${medlem.venter ? "Trekk tilbake invitasjonen" : "Fjern fra familien"}
               </button>
             </div>`}
         </article>`;
     }).join("");
 }
 
-function tegnInviter() {
+function visInvitasjonsskjema() {
   const boks = document.getElementById("inviter");
 
   if (ledigePlasser() < 1) {
@@ -89,7 +89,7 @@ function tegnInviter() {
   boks.innerHTML = `
     <div class="kort">
       <h3>Inviter noen</h3>
-      <p class="liten">De får en e-post fra ${esc(hent().skaper.navn)} med en lenke,
+      <p class="liten">De får en e-post fra ${tryggTekst(hent().skaper.navn)} med en lenke,
         og lager sin egen konto. Du kan trekke invitasjonen tilbake så lenge den
         ikke er besvart.</p>
       <div class="felt">
@@ -103,36 +103,36 @@ function tegnInviter() {
     </div>`;
 }
 
-function tegn() {
-  tegnOversikt();
-  tegnMedlemmer();
-  tegnInviter();
+function visFamilie() {
+  visPlassoversikt();
+  visMedlemmer();
+  visInvitasjonsskjema();
 }
 
-document.addEventListener("click", async (e) => {
-  const knapp = e.target.closest("[data-handling]");
+document.addEventListener("click", async (hendelse) => {
+  const knapp = hendelse.target.closest("[data-handling]");
   if (!knapp) return;
 
   if (knapp.dataset.handling === "fjern") {
-    const m = hent().familie.medlemmer.find((x) => x.id === knapp.dataset.id);
-    if (!m) return;
+    const medlem = hent().familie.medlemmer.find((medlem) => medlem.id === knapp.dataset.id);
+    if (!medlem) return;
 
     const ja = await bekreft({
-      tittel: m.venter
-        ? `Trekke tilbake invitasjonen til ${m.navn}?`
-        : `Fjerne ${m.navn} fra familien?`,
-      tekst: m.venter
+      tittel: medlem.venter
+        ? `Trekke tilbake invitasjonen til ${medlem.navn}?`
+        : `Fjerne ${medlem.navn} fra familien?`,
+      tekst: medlem.venter
         ? `Lenken slutter å virke, og plassen blir ledig med én gang.`
-        : `Plassen blir ledig med én gang, og ${m.navn} mister tilgangen til `
-          + `${hent().medlemskap.navn}. Du kan invitere ${m.navn} på nytt senere.`,
-      bekreftTekst: m.venter ? "Ja, trekk tilbake" : "Ja, fjern",
+        : `Plassen blir ledig med én gang, og ${medlem.navn} mister tilgangen til `
+          + `${hent().medlemskap.navn}. Du kan invitere ${medlem.navn} på nytt senere.`,
+      bekreftTekst: medlem.venter ? "Ja, trekk tilbake" : "Ja, fjern",
       fare: true,
     });
     if (!ja) return;
 
-    fjernMedlem(m.id);
-    beskjed(m.venter ? "Invitasjonen er trukket tilbake." : `${m.navn} er fjernet.`);
-    tegn();
+    fjernMedlem(medlem.id);
+    beskjed(medlem.venter ? "Invitasjonen er trukket tilbake." : `${medlem.navn} er fjernet.`);
+    visFamilie();
   }
 
   if (knapp.dataset.handling === "inviter") {
@@ -145,7 +145,7 @@ document.addEventListener("click", async (e) => {
       felt.focus();
       return;
     }
-    if (hent().familie.medlemmer.some((m) => m.navn.toLowerCase() === navn.toLowerCase())) {
+    if (hent().familie.medlemmer.some((medlem) => medlem.navn.toLowerCase() === navn.toLowerCase())) {
       feil.textContent = `${navn} er allerede i familien.`;
       felt.focus();
       return;
@@ -153,10 +153,10 @@ document.addEventListener("click", async (e) => {
 
     leggTilMedlem(navn);
     beskjed(`Invitasjon sendt til ${navn}. Den er gyldig i 30 dager.`);
-    tegn();
+    visFamilie();
   }
 });
 
-tegnNav("familie");
-tegnFot();
-tegn();
+visMeny("familie");
+visFooter();
+visFamilie();

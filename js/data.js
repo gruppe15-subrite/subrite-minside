@@ -10,7 +10,7 @@ export const START = {
   skaper: {
     navn: "Emilie Voe Nereng",
     selskap: "Voe AS",
-    orgnr: "914 330 734",
+    organisasjonsnummer: "914 330 734",
   },
 
   medlemskap: {
@@ -24,8 +24,8 @@ export const START = {
   kort: {
     type: "Visa",
     sisteFire: "4924",
-    utloperManed: 11,
-    utloperAar: 2026,
+    utløperMåned: 11,
+    utløperÅr: 2026,
   },
 
   familie: {
@@ -38,11 +38,11 @@ export const START = {
   },
 
   fakturaer: [
-    { id: "f5", dato: "2026-12-01", belop: 149, status: "ubetalt" },
-    { id: "f4", dato: "2026-11-01", belop: 149, status: "betalt" },
-    { id: "f3", dato: "2026-10-01", belop: 149, status: "betalt" },
-    { id: "f2", dato: "2026-09-01", belop: 149, status: "betalt" },
-    { id: "f1", dato: "2026-08-01", belop: 149, status: "betalt" },
+    { id: "f5", dato: "2026-12-01", beløp: 149, status: "ubetalt" },
+    { id: "f4", dato: "2026-11-01", beløp: 149, status: "betalt" },
+    { id: "f3", dato: "2026-10-01", beløp: 149, status: "betalt" },
+    { id: "f2", dato: "2026-09-01", beløp: 149, status: "betalt" },
+    { id: "f1", dato: "2026-08-01", beløp: 149, status: "betalt" },
   ],
 
   lagret: [
@@ -51,14 +51,14 @@ export const START = {
     { id: "l3", tittel: "Spørretime november", type: "Podkast", dato: "2026-11-02" },
   ],
 
-  sporsmal: [
-    { id: "s1", sporsmal: "Når blir jeg trukket?",
+  spørsmål: [
+    { id: "s1", spørsmål: "Når blir jeg trukket?",
       svar: "Den 1. hver måned. Du ser neste trekkdato på Oversikt." },
-    { id: "s2", sporsmal: "Kan jeg dele medlemskapet?",
+    { id: "s2", spørsmål: "Kan jeg dele medlemskapet?",
       svar: "Ja. Familiemedlemskapet har fire plasser. Du inviterer dem under Familie." },
-    { id: "s3", sporsmal: "Hva skjer hvis kortet mitt utløper?",
+    { id: "s3", spørsmål: "Hva skjer hvis kortet mitt utløper?",
       svar: "Trekket mislykkes, og du får beskjed på Min side. Du beholder tilgangen fram til datoen som står i varselet." },
-    { id: "s4", sporsmal: "Hvordan sier jeg opp?",
+    { id: "s4", spørsmål: "Hvordan sier jeg opp?",
       svar: "Under Abonnement. Du har tilgang ut perioden du har betalt for." },
   ],
-};
+};

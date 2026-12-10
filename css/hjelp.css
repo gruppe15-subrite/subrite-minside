@@ -1,0 +1,23 @@
+/* ============================================================
+   hjelp.css: Spørsmål og svar
+   ============================================================ */
+
+.spørsmål summary {
+  cursor: pointer;
+  font-size: var(--t-h3);
+  font-weight: 600;
+  padding: var(--luft-1) 0;   /* stor nok trykkflate */
+}
+
+.spørsmål summary:focus-visible {
+  outline: 3px solid var(--merke);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.spørsmål[open] summary { color: var(--merke); }
+
+.spørsmål p {
+  margin: var(--luft-1) 0 0;
+  color: var(--tekst-svak);
+}

@@ -1,6 +1,6 @@
 /* ============================================================
    nav.js — topplinje, sidemeny og bunntekst, like på alle sidene
-   Hver side kaller tegnNav("oversikt") og tegnFot().
+   Hver side kaller visMeny("oversikt") og visFooter().
    ============================================================ */
 
 import { hent, ubetalte } from "./state.js";
@@ -15,18 +15,23 @@ const SIDER = [
   { id: "innstillinger", tekst: "Profil og innstillinger", fil: "innstillinger.html" },
 ];
 
-export function tegnNav(aktivSide) {
-  const s = hent();
+/**
+ * Fyller topplinja og sidemenyen. aktivSide er id-en fra SIDER over,
+ * og den siden blir markert i menyen. Kall den på nytt når noe i
+ * menyen kan ha endret seg (navn, antall ubetalte fakturaer).
+ */
+export function visMeny(aktivSide) {
+  const data = hent();
   const antall = ubetalte().length;
 
   const topp = document.querySelector(".topp");
   if (topp) {
     topp.innerHTML = `
-      <span class="skapernavn">${s.skaper.navn}</span>
+      <span class="skapernavn">${data.skaper.navn}</span>
       <span class="toppskille">/</span>
       <span class="sidetittel">Min side</span>
       <a class="profil" href="innstillinger.html"
-         aria-label="Profil og innstillinger">${s.bruker.navn[0].toUpperCase()}</a>`;
+         aria-label="Profil og innstillinger">${data.bruker.navn[0].toUpperCase()}</a>`;
   }
 
   const meny = document.querySelector(".sidemeny");
@@ -41,14 +46,15 @@ export function tegnNav(aktivSide) {
   }
 }
 
-export function tegnFot() {
-  const s = hent();
+/** Legger footeren nederst på sida. Kall den bare én gang per side. */
+export function visFooter() {
+  const data = hent();
   const fot = document.createElement("footer");
   fot.className = "fot";
   fot.innerHTML = `
     <div class="fotinnhold">
-      <span>${s.skaper.selskap}</span>
-      <span>Org.nr. ${s.skaper.orgnr}</span>
+      <span>${data.skaper.selskap}</span>
+      <span>Org.nr. ${data.skaper.organisasjonsnummer}</span>
       <span>Levert av Subrite</span>
       <span class="fotlenker">
         <a href="hjelp.html">Spørsmål og svar</a>
@@ -57,4 +63,4 @@ export function tegnFot() {
       </span>
     </div>`;
   document.body.appendChild(fot);
-}
+}
