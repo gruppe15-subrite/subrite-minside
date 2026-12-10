@@ -224,7 +224,7 @@ p  { margin: 0 0 var(--luft-2); }
 .fakta .verdi   { font-weight: 600; text-align: right; }
 
 /* ---- Knapper --------------------------------------------------
-   Tre varianter, én form.
+   Tre varianter
    .knapp          hovedhandling
    .knapp-sekundar sidestilt handling
    .knapp-fare     noe som ikke kan angres
