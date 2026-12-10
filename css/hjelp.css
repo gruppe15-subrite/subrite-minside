@@ -1,38 +1,37 @@
-
 /* ============================================================
-   hjelp.css — Spørsmål og svar (accordion)
+   hjelp.css — Ofte stilte spørsmål (accordion)
    ============================================================ */
- 
+
 /* ---- Accordion-liste ----------------------------------------- */
- 
+
 .qa-liste {
   display: grid;
   gap: 0;
   margin-bottom: var(--luft-3);
 }
- 
+
 .qa-kort {
   background: var(--kort);
   border: 1px solid var(--strek);
   border-bottom: 0;
 }
- 
+
 .qa-kort:first-child {
   border-radius: var(--radius) var(--radius) 0 0;
 }
- 
+
 .qa-kort:last-child {
   border-bottom: 1px solid var(--strek);
   border-radius: 0 0 var(--radius) var(--radius);
 }
- 
+
 .qa-kort:only-child {
   border-bottom: 1px solid var(--strek);
   border-radius: var(--radius);
 }
- 
+
 /* ---- Spørsmål (summary) -------------------------------------- */
- 
+
 .qa-sporsmal {
   display: flex;
   align-items: center;
@@ -44,11 +43,11 @@
   cursor: pointer;
   list-style: none;
 }
- 
+
 .qa-sporsmal::-webkit-details-marker {
   display: none;
 }
- 
+
 /* Pil-ikon */
 .qa-sporsmal::after {
   content: "";
@@ -61,27 +60,27 @@
   transform: rotate(45deg);
   transition: transform .2s ease;
 }
- 
+
 .qa-kort[open] .qa-sporsmal::after {
   transform: rotate(-135deg);
 }
- 
+
 .qa-sporsmal:hover {
   background: var(--merke-lys);
   color: var(--merke);
 }
- 
+
 .qa-sporsmal:hover::after {
   border-color: var(--merke);
 }
- 
+
 .qa-sporsmal:focus-visible {
   outline: 3px solid var(--merke);
   outline-offset: -3px;
 }
- 
+
 /* ---- Svar ---------------------------------------------------- */
- 
+
 .qa-svar {
   padding: 0 var(--luft-3) var(--luft-3);
   font-size: var(--t-liten);
@@ -91,27 +90,13 @@
   margin: 0 var(--luft-3);
   padding-top: var(--luft-3);
 }
- 
+
 .qa-svar p {
   margin: 0;
 }
- 
-/* ---- Kontakt-kort -------------------------------------------- */
- 
-.kontakt-kort {
-  text-align: center;
-  margin-top: var(--luft-4);
-  padding: var(--luft-4);
-}
- 
-.kontakt-kort h3 {
-  margin: 0 0 var(--luft-1);
-}
- 
-.kontakt-kort .knapperad {
-  justify-content: center;
-}
- 
-.kontakt-kort .knapperad > * {
-  flex: none;
+
+/* ---- Skjul duplikat-footer ----------------------------------- */
+
+.fot ~ .fot {
+  display: none;
 }
