@@ -1,23 +1,117 @@
+
 /* ============================================================
-   hjelp.css: Spørsmål og svar
+   hjelp.css — Spørsmål og svar (accordion)
    ============================================================ */
-
-.spørsmål summary {
-  cursor: pointer;
-  font-size: var(--t-h3);
+ 
+/* ---- Accordion-liste ----------------------------------------- */
+ 
+.qa-liste {
+  display: grid;
+  gap: 0;
+  margin-bottom: var(--luft-3);
+}
+ 
+.qa-kort {
+  background: var(--kort);
+  border: 1px solid var(--strek);
+  border-bottom: 0;
+}
+ 
+.qa-kort:first-child {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+ 
+.qa-kort:last-child {
+  border-bottom: 1px solid var(--strek);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+ 
+.qa-kort:only-child {
+  border-bottom: 1px solid var(--strek);
+  border-radius: var(--radius);
+}
+ 
+/* ---- Spørsmål (summary) -------------------------------------- */
+ 
+.qa-sporsmal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--trykkflate);
+  padding: var(--luft-3);
+  font-size: var(--t-brod);
   font-weight: 600;
-  padding: var(--luft-1) 0;   /* stor nok trykkflate */
+  cursor: pointer;
+  list-style: none;
 }
-
-.spørsmål summary:focus-visible {
+ 
+.qa-sporsmal::-webkit-details-marker {
+  display: none;
+}
+ 
+/* Pil-ikon */
+.qa-sporsmal::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-left: var(--luft-2);
+  border-right: 2px solid var(--tekst-svak);
+  border-bottom: 2px solid var(--tekst-svak);
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+ 
+.qa-kort[open] .qa-sporsmal::after {
+  transform: rotate(-135deg);
+}
+ 
+.qa-sporsmal:hover {
+  background: var(--merke-lys);
+  color: var(--merke);
+}
+ 
+.qa-sporsmal:hover::after {
+  border-color: var(--merke);
+}
+ 
+.qa-sporsmal:focus-visible {
   outline: 3px solid var(--merke);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline-offset: -3px;
 }
-
-.spørsmål[open] summary { color: var(--merke); }
-
-.spørsmål p {
-  margin: var(--luft-1) 0 0;
+ 
+/* ---- Svar ---------------------------------------------------- */
+ 
+.qa-svar {
+  padding: 0 var(--luft-3) var(--luft-3);
+  font-size: var(--t-liten);
   color: var(--tekst-svak);
+  line-height: 1.6;
+  border-top: 1px solid var(--strek);
+  margin: 0 var(--luft-3);
+  padding-top: var(--luft-3);
+}
+ 
+.qa-svar p {
+  margin: 0;
+}
+ 
+/* ---- Kontakt-kort -------------------------------------------- */
+ 
+.kontakt-kort {
+  text-align: center;
+  margin-top: var(--luft-4);
+  padding: var(--luft-4);
+}
+ 
+.kontakt-kort h3 {
+  margin: 0 0 var(--luft-1);
+}
+ 
+.kontakt-kort .knapperad {
+  justify-content: center;
+}
+ 
+.kontakt-kort .knapperad > * {
+  flex: none;
 }
