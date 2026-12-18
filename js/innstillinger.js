@@ -5,6 +5,12 @@
    SIKKERHET: kortnummer og CVC leses fra skjemaet, valideres,
    og forlater aldri denne fila. Bare korttype, fire siste og
    utløpsdato sendes videre til state.js.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo valideringen av kortskjemaet, blant annet
+   Luhn-algoritmen, for å fange tastefeil før skjemaet godtas.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { visMeny, visFooter } from "./nav.js";
@@ -15,6 +21,8 @@ import {
 
 /* ---- Validering --------------------------------------------- */
 
+/* KI genererte Luhn-algoritmen under, fordi ingen av oss kunne den fra før.
+   Jeg ba om en forklaring linje for linje før jeg skrev den inn. */
 /**
  * Sjekker at det siste sifferet (kontrollsifferet) stemmer med resten.
  * Bruker Luhn-algoritmen, som alle betalingskort følger. Fanger de fleste
@@ -191,6 +199,8 @@ document.addEventListener("click", async (hendelse) => {
       datoFeil.textContent = "CVC er de tre sifrene på baksiden av kortet.";
       return;
     }
+    /* KI foreslo new Date(år, måned, 0) for å få siste dag i utløpsmåneden:
+       måneden er 1-indeksert her, og dag 0 gir siste dag i måneden før. */
     if (new Date(år, måned, 0) < new Date()) {
       datoFeil.textContent = "Utløpsdatoen har allerede passert.";
       return;

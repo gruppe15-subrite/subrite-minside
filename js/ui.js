@@ -1,5 +1,11 @@
 /* ============================================================
    ui.js — byggeklosser alle sidene kan bruke
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo bekreftelsesdialogen og tekstsikringen, for å
+   slippe å gjenta samme kode på hver side.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei, behold", fare = false }) {

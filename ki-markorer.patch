@@ -1,0 +1,208 @@
+diff --git a/css/base.css b/css/base.css
+index 4f3144f..c057fb9 100644
+--- a/css/base.css
++++ b/css/base.css
+@@ -11,6 +11,12 @@
+       Legger du til en farge, sjekk den på
+       webaim.org/resources/contrastchecker og skriv forholdet i en
+       kommentar, som de under.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo variablene for tekst, farge og avstand, for å få
++   slutt på at hver side satte sine egne verdier.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ :root {
+diff --git a/css/familie.css b/css/familie.css
+index 7e05dec..1946a99 100644
+--- a/css/familie.css
++++ b/css/familie.css
+@@ -1,4 +1,6 @@
+ /* Sidespesifikt for Familie. Delte byggeklosser hører i base.css. */
++/* KI-bruk: skrevet med hjelp av Claude Anthropic. Jeg skrev koden inn
++   selv og rettet underveis. */
+ 
+ .plasser {
+   display: flex;
+diff --git a/css/innstillinger.css b/css/innstillinger.css
+index 3b5c2bf..4a18c4c 100644
+--- a/css/innstillinger.css
++++ b/css/innstillinger.css
+@@ -1,4 +1,6 @@
+ /* Sidespesifikt for Innstillinger. Delte byggeklosser hører i base.css. */
++/* KI-bruk: skrevet med hjelp av Claude Anthropic. Jeg skrev koden inn
++   selv og rettet underveis. */
+ 
+ .kortvisning {
+   display: grid;
+diff --git a/js/abonnement.js b/js/abonnement.js
+index ae95aac..88b992b 100644
+--- a/js/abonnement.js
++++ b/js/abonnement.js
+@@ -2,6 +2,12 @@
+    abonnement.js — Abonnement
+    Pause og oppsigelse, med bekreftelse som sier hva som skjer
+    og når. Forbedringspunkt 1 og 2.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo bekreftelsesteksten som sier hva som skjer og
++   når, for at pause og oppsigelse skal være mulig å angre på.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { visMeny, visFooter } from "./nav.js";
+diff --git a/js/data.js b/js/data.js
+index 7967e88..f30f24d 100644
+--- a/js/data.js
++++ b/js/data.js
+@@ -2,6 +2,12 @@
+    data.js — testdata
+    Én skaper, ett medlemskap. Formen her er kontrakten resten
+    av koden forholder seg til.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo formen på testdataene, for å gi resten av koden
++   én fast kontrakt å forholde seg til.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ export const START = {
+diff --git a/js/familie.js b/js/familie.js
+index 7b1d7f7..7aeed9f 100644
+--- a/js/familie.js
++++ b/js/familie.js
+@@ -1,6 +1,12 @@
+ /* ============================================================
+    familie.js — Familie
+    Dekker US-6, US-7, US-8 og forbedringspunkt 6.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo å regne ut brukte og ledige plasser fra
++   medlemslista, for å slippe å lagre antallet to steder.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { visMeny, visFooter } from "./nav.js";
+diff --git a/js/innstillinger.js b/js/innstillinger.js
+index f8dcaed..e89f34b 100644
+--- a/js/innstillinger.js
++++ b/js/innstillinger.js
+@@ -5,6 +5,12 @@
+    SIKKERHET: kortnummer og CVC leses fra skjemaet, valideres,
+    og forlater aldri denne fila. Bare korttype, fire siste og
+    utløpsdato sendes videre til state.js.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo valideringen av kortskjemaet, blant annet
++   Luhn-algoritmen, for å fange tastefeil før skjemaet godtas.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { visMeny, visFooter } from "./nav.js";
+@@ -15,6 +21,8 @@ import {
+ 
+ /* ---- Validering --------------------------------------------- */
+ 
++/* KI genererte Luhn-algoritmen under, fordi ingen av oss kunne den fra før.
++   Jeg ba om en forklaring linje for linje før jeg skrev den inn. */
+ /**
+  * Sjekker at det siste sifferet (kontrollsifferet) stemmer med resten.
+  * Bruker Luhn-algoritmen, som alle betalingskort følger. Fanger de fleste
+@@ -191,6 +199,8 @@ document.addEventListener("click", async (hendelse) => {
+       datoFeil.textContent = "CVC er de tre sifrene på baksiden av kortet.";
+       return;
+     }
++    /* KI foreslo new Date(år, måned, 0) for å få siste dag i utløpsmåneden:
++       måneden er 1-indeksert her, og dag 0 gir siste dag i måneden før. */
+     if (new Date(år, måned, 0) < new Date()) {
+       datoFeil.textContent = "Utløpsdatoen har allerede passert.";
+       return;
+diff --git a/js/lagret.js b/js/lagret.js
+index 2019da1..a0e2ced 100644
+--- a/js/lagret.js
++++ b/js/lagret.js
+@@ -2,6 +2,11 @@
+    lagret.js — Lagret innhold
+    ANSVARLIG: ______________
+    TODO: hjertet fra prototypen, så man kan fjerne noe fra lista.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo oppsettet for sida, som ennå ikke er ferdig.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { visMeny, visFooter } from "./nav.js";
+diff --git a/js/minside.js b/js/minside.js
+index d65257a..7d9c1b1 100644
+--- a/js/minside.js
++++ b/js/minside.js
+@@ -6,6 +6,12 @@
+      2. én vis<Side>()-funksjon bygger hele sida fra tilstanden
+         (her visOversikt(), på familie.html visFamilie() osv.)
+      3. klikk endrer tilstanden og kaller vis<Side>() på nytt
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo tegn()-mønsteret, der hele siden bygges opp på
++   nytt fra dataene, for å slippe å holde skjerm og data i synk hver for seg.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { visMeny, visFooter } from "./nav.js";
+diff --git a/js/nav.js b/js/nav.js
+index 83745ba..425af1d 100644
+--- a/js/nav.js
++++ b/js/nav.js
+@@ -1,6 +1,12 @@
+ /* ============================================================
+    nav.js — topplinje, sidemeny og bunntekst, like på alle sidene
+    Hver side kaller visMeny("oversikt") og visFooter().
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo å bygge meny og bunntekst fra én fil, for at de
++   sju sidene ikke skal komme ut av takt.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { hent, ubetalte } from "./state.js";
+diff --git a/js/state.js b/js/state.js
+index b08023d..5c680c7 100644
+--- a/js/state.js
++++ b/js/state.js
+@@ -1,6 +1,12 @@
+ /* ============================================================
+    state.js — eneste sted som endrer data
+    Ingen side skal røre dataene direkte. Bruk funksjonene her.
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo å samle all endring av data ett sted, slik at
++   sidene ikke skriver til dataene hver for seg.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ import { START } from "./data.js";
+diff --git a/js/ui.js b/js/ui.js
+index 2ebcb52..caecf54 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -1,5 +1,11 @@
+ /* ============================================================
+    ui.js — byggeklosser alle sidene kan bruke
++
++   KI-bruk: skrevet med hjelp av Claude Anthropic.
++   KI foreslo bekreftelsesdialogen og tekstsikringen, for å
++   slippe å gjenta samme kode på hver side.
++   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
++   jeg har skrevet i denne fila, ikke andres senere endringer.
+    ============================================================ */
+ 
+ export function bekreft({ tittel, tekst, bekreftTekst = "Ja", avbrytTekst = "Nei, behold", fare = false }) {
