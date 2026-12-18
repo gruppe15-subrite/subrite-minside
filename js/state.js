@@ -1,6 +1,12 @@
 /* ============================================================
    state.js — eneste sted som endrer data
    Ingen side skal røre dataene direkte. Bruk funksjonene her.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo å samle all endring av data ett sted, slik at
+   sidene ikke skriver til dataene hver for seg.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { START } from "./data.js";

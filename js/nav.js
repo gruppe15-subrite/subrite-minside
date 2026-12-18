@@ -1,6 +1,12 @@
 /* ============================================================
    nav.js — topplinje, sidemeny og bunntekst, like på alle sidene
    Hver side kaller visMeny("oversikt") og visFooter().
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo å bygge meny og bunntekst fra én fil, for at de
+   sju sidene ikke skal komme ut av takt.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { hent, ubetalte } from "./state.js";

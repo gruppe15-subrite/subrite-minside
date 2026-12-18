@@ -6,6 +6,12 @@
      2. én vis<Side>()-funksjon bygger hele sida fra tilstanden
         (her visOversikt(), på familie.html visFamilie() osv.)
      3. klikk endrer tilstanden og kaller vis<Side>() på nytt
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo tegn()-mønsteret, der hele siden bygges opp på
+   nytt fra dataene, for å slippe å holde skjerm og data i synk hver for seg.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { visMeny, visFooter } from "./nav.js";

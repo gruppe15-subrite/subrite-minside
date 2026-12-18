@@ -1,4 +1,6 @@
 /* Sidespesifikt for Innstillinger. Delte byggeklosser hører i base.css. */
+/* KI-bruk: skrevet med hjelp av Claude Anthropic. Jeg skrev koden inn
+   selv og rettet underveis. */
 
 .kortvisning {
   display: grid;

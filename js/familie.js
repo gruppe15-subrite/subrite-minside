@@ -1,6 +1,12 @@
 /* ============================================================
    familie.js — Familie
    Dekker US-6, US-7, US-8 og forbedringspunkt 6.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo å regne ut brukte og ledige plasser fra
+   medlemslista, for å slippe å lagre antallet to steder.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { visMeny, visFooter } from "./nav.js";

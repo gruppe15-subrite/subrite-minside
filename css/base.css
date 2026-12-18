@@ -11,6 +11,12 @@
       Legger du til en farge, sjekk den på
       webaim.org/resources/contrastchecker og skriv forholdet i en
       kommentar, som de under.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo variablene for tekst, farge og avstand, for å få
+   slutt på at hver side satte sine egne verdier.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 :root {

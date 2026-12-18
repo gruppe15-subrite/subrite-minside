@@ -2,6 +2,11 @@
    lagret.js — Lagret innhold
    ANSVARLIG: ______________
    TODO: hjertet fra prototypen, så man kan fjerne noe fra lista.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo oppsettet for sida, som ennå ikke er ferdig.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { visMeny, visFooter } from "./nav.js";

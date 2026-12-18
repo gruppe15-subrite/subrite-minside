@@ -2,6 +2,12 @@
    abonnement.js — Abonnement
    Pause og oppsigelse, med bekreftelse som sier hva som skjer
    og når. Forbedringspunkt 1 og 2.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo bekreftelsesteksten som sier hva som skjer og
+   når, for at pause og oppsigelse skal være mulig å angre på.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 import { visMeny, visFooter } from "./nav.js";

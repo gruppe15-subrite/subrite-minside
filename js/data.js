@@ -2,6 +2,12 @@
    data.js — testdata
    Én skaper, ett medlemskap. Formen her er kontrakten resten
    av koden forholder seg til.
+
+   KI-bruk: skrevet med hjelp av Claude Anthropic.
+   KI foreslo formen på testdataene, for å gi resten av koden
+   én fast kontrakt å forholde seg til.
+   Jeg skrev koden inn selv og rettet underveis. Merknaden gjelder det
+   jeg har skrevet i denne fila, ikke andres senere endringer.
    ============================================================ */
 
 export const START = {
